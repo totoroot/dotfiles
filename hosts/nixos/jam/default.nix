@@ -205,7 +205,10 @@ in
       plausible.enable = true;
       ssh.enable = true;
       uptime-kuma.enable = false;
-      tailscale.enable = true;
+      tailscale = {
+        enable = true;
+        acceptDNS = false;
+      };
       vaultwarden.enable = true;
       vaultwarden.databaseUrlFile = "/var/secrets/vaultwarden-db.env";
       vaultwarden.smtp = {
@@ -439,6 +442,12 @@ in
 
   # NixOS networking configuration
   networking = {
+    # Keep these peer names local while using upstream resolvers for public DNS.
+    hosts = {
+      "100.64.0.2" = [ "purple-ts" "purple.clients.${domain}" ];
+      "100.64.0.3" = [ "violet-ts" "violet.clients.${domain}" ];
+      "100.64.0.4" = [ "grape-ts" "grape.clients.${domain}" ];
+    };
     networkmanager.enable = false;
     useDHCP = true;
     interfaces."ens3" = {

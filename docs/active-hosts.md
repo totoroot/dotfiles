@@ -41,6 +41,20 @@ if [ "$pid" -gt 0 ]; then sudo "/proc/$pid/exe" -v; fi
 
 See [Monitoring on jam and teal](monitoring.md) for the stack inventory, mail coverage, alerting gaps, and runtime checks.
 
+## Jam: Tailnet DNS
+
+Jam keeps its upstream DNS and does not accept Tailnet DNS. This preserves the configuration that restored GitHub TLS during rebuilds. Headscale DNS policy for other clients is unchanged. Jam maps `purple-ts`, `violet-ts`, and `grape-ts` locally to their Tailnet IPv4 addresses. Update those mappings in [`default.nix`](../hosts/nixos/jam/default.nix) if a peer is re-enrolled with a different address. The Attic substituter still uses Purple's IP directly.
+
+After the first switch, verify the effective policy and name resolution on Jam:
+
+```sh
+tailscale debug prefs | jq -e '.CorpDNS == false'
+getent hosts purple-ts violet-ts grape-ts
+curl -fsS -o /dev/null https://github.com/
+```
+
+Expect `.2`, `.3`, and `.4` in `100.64.0.0/24`, respectively. Name resolution does not prove an offline peer is reachable.
+
 ## Jam: backups and recovery
 
 See [Jam backup and recovery](jam-backups.md) for the PostgreSQL dump, Restic setup, and restore checklist.
