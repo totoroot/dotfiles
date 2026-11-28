@@ -17,7 +17,7 @@ My most beautiful and beefy server. Still the same motherboard as when we starte
 ## Storage Notes
   - LUKS array uses a single shared keyfile; mapper names are `luks-disk1..4` for consistency.
   - Keyfile secret name: `QUAD_LUKS_KEY` in `secrets/violet.yaml` (YAML `|-` to avoid trailing newline).
-  - Optional TPM2 unlock: see TODO.md for enrollment commands and notes about re-enrolling after motherboard changes.
+  - Optional TPM2 unlock: historical enrollment notes are in `git show 0a491209^:TODO.md`. Verify the current devices and a working keyfile fallback before using them.
   - Current approach: sops-nix installs the key at `/run/secrets/quad-luks-key` post-boot. A systemd oneshot unlocks the disks, assembles mdadm, and activates LVM so boot never blocks on missing disks.
   - Initrd no longer embeds the keyfile to avoid fragile build-time secret handling.
 
