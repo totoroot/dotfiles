@@ -13,6 +13,7 @@ Declarative configuration for a personal Nix fleet: NixOS, nix-darwin, Home Mana
 | Set up a machine | [NixOS setup](hosts/nixos/README.md) · [Darwin bootstrap](hosts/darwin/README.md) |
 | Provision a service credential | [Host secret provisioning](docs/secret-provisioning.md) |
 | Find an operational helper | [Script index](bin/README.md) |
+| Switch GitLab CLI accounts by directory | [GitLab CLI accounts](docs/gitlab-cli.md) |
 | Work on backups or monitoring | [Jam backups](docs/jam-backups.md) · [Monitoring](docs/monitoring.md) |
 | Find cache, remote builder, or Headscale notes | [Infrastructure notes](docs/infrastructure.md) |
 

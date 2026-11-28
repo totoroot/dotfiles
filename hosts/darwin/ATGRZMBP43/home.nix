@@ -29,7 +29,10 @@ in
   # Home Manager still manages the profile files, but not the Firefox app.
   modules.home.firefox.installPackage = false;
 
-  modules.home.gitlab-cli.enable = true;
+  modules.home.gitlab-cli = {
+    enable = true;
+    directoryProfiles.enable = true;
+  };
   modules.home.qownnotes.enable = true;
 
   modules.home.firefox.settings = {
