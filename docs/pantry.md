@@ -17,7 +17,7 @@
 ## Console setup
 
 - **Access:** Enable External Reachability for clients outside Hetzner, including jam. Use the dedicated jam backup public key. Keep password and private key material out of Git. Use SFTP on **port 22**. The console shows **port 23** for Hetzner's extended SSH service, which Restic over SFTP does not need. SMB and WebDAV are not required.
-- **Snapshots:** Snapshot directory access is enabled. Automatic snapshots run daily at **04:00 UTC** with retention set to **eight**, leaving room for two manual snapshots. The BX11 console lists limits of 10 snapshots, 10 automatic snapshots, and 100 subaccounts. No subaccounts are configured.
+- **Snapshots:** Snapshot directory access is enabled. Automatic snapshots run daily at **04:00 UTC** with retention set to **eight**, leaving room for two manual snapshots. The BX11 console lists limits of 10 snapshots, 10 automatic snapshots, and 100 subaccounts. The [Immich trial subaccount](jam-immich-trial.md) is separate from the Restic repository but shares the box's capacity.
 - **Protection:** Deletion protection is enabled for the box. Do not treat it as protection against deletion of individual repository files. Storage Box snapshots are separate from Restic snapshots and do not replace Restic retention or restore tests.
 - **Client trust:** Jam pins the Storage Box host key at `/var/lib/restic-jam/known_hosts` and uses a dedicated root-only SSH identity at `/var/lib/restic-jam/key`. Verify any unexpected host-key change through a trusted source before updating the pin.
 

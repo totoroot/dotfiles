@@ -26,6 +26,10 @@ in
     age.keyFile = "/var/lib/sops-nix/jam.txt";
     useSystemdActivation = true;
     secrets = {
+      immich-smb-credentials = mkSecret {
+        key = "IMMICH_SMB_CREDENTIALS";
+        path = "/var/secrets/immich-smb.credentials";
+      };
       gramps-web-postgresql-env = lib.mkIf config.modules.services.gramps-web.postgresql.enable ((mkSecret {
         key = "GRAMPS_WEB_POSTGRESQL_ENV";
         path = "/var/secrets/gramps-web-postgresql.env";
