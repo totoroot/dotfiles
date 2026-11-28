@@ -4,6 +4,30 @@ set -euo pipefail
 # Only active hosts in hosts/registry.nix gate changes.
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
 status=0
+selected_host=
+
+usage() {
+  printf '%s\n' 'Usage: check-fleet [--host HOST]' \
+    'Evaluate one active host, or all active hosts when --host is omitted.'
+}
+
+case ${1:-} in
+  -h|--help)
+    if [[ $# -eq 1 ]]; then
+      usage
+      exit 0
+    fi
+    ;;
+  --host)
+    if [[ $# -eq 2 && -n ${2:-} && $2 != -* ]]; then
+      selected_host=$2
+    fi
+    ;;
+esac
+if [[ $# -ne 0 && -z $selected_host ]]; then
+  usage >&2
+  exit 2
+fi
 
 check() {
   local host=$1 attr=$2 result
@@ -29,9 +53,17 @@ if [[ -z $targets ]]; then
   echo 'No active hosts in hosts/registry.nix' >&2
   exit 1
 fi
+matched=0
 while read -r host attr; do
   [[ -n $host ]] || continue
+  [[ -z $selected_host || $host == "$selected_host" ]] || continue
+  matched=1
   check "$host" "$attr"
 done <<< "$targets"
+if [[ $matched -eq 0 ]]; then
+  printf 'Unknown or inactive host: %s\nActive hosts:\n' "$selected_host" >&2
+  while read -r host _; do printf '  %s\n' "$host" >&2; done <<< "$targets"
+  exit 2
+fi
 
 exit "$status"

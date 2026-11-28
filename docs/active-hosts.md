@@ -7,6 +7,7 @@
 - Run `bin/check-fleet` for shared module or lockfile changes. It attempts each active evaluation from the [host registry](../hosts/registry.nix) and exits nonzero if any fails. It does not build, activate, or update `flake.lock`. Git-backed flake evaluation only sees tracked files, so stage new Nix files or use an isolated path checkout before evaluating.
 - For a security update on jam, keep unrelated input and Homebrew updates out of the change. Review the target diff and any stateful migrations before switching.
 - Run `bash tests/rswitch.sh` after changing `bin/rswitch`. The tests mock build, profile registration, and activation commands. They do not invoke real `sudo`.
+- For a host-local edit, `bin/check-fleet --host jam` evaluates only `jam`. Use the full fleet check for shared modules and lockfile changes.
 
 ## Jam: switch, boot, and service checks
 
