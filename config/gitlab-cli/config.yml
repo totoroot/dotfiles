@@ -27,8 +27,6 @@ hosts:
         api_protocol: https
         # Configure host for API endpoint. Defaults to the host itself.
         api_host: gitlab.com
-        # Your GitLab access token. To get one, read https://docs.gitlab.com/user/profile/personal_access_tokens/
-        token: !!null glpat-wrqNpn3-RoNxGL4EueoanW86MQp1Ojh5ZWtxCw.01.1201gvfpo
         # The domains of associated container registries. These are used to configure the
         # Docker credential helper.
         container_registry_domains: gitlab.com,gitlab.com:443,registry.gitlab.com
