@@ -77,10 +77,12 @@ To bypass hook for emergency commits: `git commit --no-verify` (use sparingly).
 - Mail stack, DNS-related identity work, and deliverability changes are managed from this repo.
 - Static site hosting and deployment are managed declaratively.
 - CI/CD and runner setup are repo concerns and should stay declarative where feasible.
+- Prefer sourcing applications from nixpkgs over Homebrew for reproducible, declarative installs. Before selecting a source, verify the package in the target consumer's pinned package set and check platform support. Use Homebrew only if nixpkgs is unavailable or unsuitable, or when the user explicitly requests it. Explain any fallback.
 - Darwin setup uses nix-darwin plus Home Manager, with some tooling split across Nix and Homebrew where needed.
 
 ## Collaboration rules
 
+- Resolve “this host” with `hostname` and match it to the flake output before editing. The repo path, dirty files, and similar host configs are not evidence of the current host.
 - User expects concrete, technically exact changes.
 - Do not guess facts that depend on actual host or repo state. Verify.
 - Preserve declarative structure whenever possible.
@@ -109,7 +111,7 @@ To bypass hook for emergency commits: `git commit --no-verify` (use sparingly).
 - Never commit plaintext secrets. Use exactly one SOPS-encrypted file per host, `secrets/<host>.yaml`. Do not create separate files for new services or credentials.
 - The owner edits the existing SOPS file on the corresponding host (for example, `secrets/jam.yaml` on jam). Add only the Nix wiring and tell the owner which keys to add. Do not edit the encrypted file or copy host decryption keys off the host.
 - Follow the [host secret provisioning runbook](docs/secret-provisioning.md). Use Vaultwarden for the recovery copy of service credentials and the pinned `nix develop '.#secrets'` shell on either Mac. `bin/provision-host-secret --dry-run` verifies access with an encrypted dummy payload. The owner can use `--apply` or `--curl-url` to add an entry to the selected host's existing file using its on-host key. The helper must only read Vaultwarden items and must not commit or deploy.
-- For packaging changes, ensure package is both defined and consumed correctly.
+- For packaging changes, evaluate the effective package list for the target. For Home Manager on Darwin, use `darwinConfigurations.<host>.config.home-manager.users.<user>.home.packages` and resolve `<user>` from `config.system.primaryUser` when applicable. Checking a package attribute in system `pkgs` is not proof that Home Manager consumes it. Report evaluation, build, activation, and runtime checks separately.
 - For service changes, check related host wiring, proxying, secrets, and monitoring implications.
 - Darwin shared config lives in `hosts/darwin/modules/`, and shared Darwin Home Manager defaults live in `home/modules/darwin-common.nix`.
 - When changing Darwin hosts, prefer updating shared modules for cross-host behavior and keep only machine-specific launchd, Homebrew, package, and user settings in host-local files.
