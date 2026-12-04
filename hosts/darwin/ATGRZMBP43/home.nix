@@ -35,6 +35,8 @@ in
   };
   modules.home.qownnotes.enable = true;
 
+  home.packages = [ pkgs.signal-desktop ];
+
   modules.home.firefox.settings = {
     "browser.nova.enabled" = false;
   };
