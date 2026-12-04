@@ -41,6 +41,7 @@ in
     yq-go
     helix
     shellcheck
+    signal-desktop
     gdk
     geany
     go
