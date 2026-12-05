@@ -4,6 +4,16 @@ in
 [
   # Public domains
   {
+    name = "latebutgreat.me";
+    group = "domains";
+    url = "https://latebutgreat.me";
+    interval = minute;
+    conditions = [ "[STATUS] == 200" ];
+    blackbox = true;
+    certificate = true;
+    gatus = true;
+  }
+  {
     name = "thym.at";
     group = "domains";
     url = "https://thym.at";

@@ -25,6 +25,8 @@ let
   '';
 in
 {
+  systemd.tmpfiles.rules = [ "d /var/www/latebutgreat.me 0755 deploy-web deploy-web -" ];
+
   # Protect selected dashboards behind Authelia forward-auth.
   services.nginx.virtualHosts = {
     "geburtstags.${domain}".locations = {
@@ -80,6 +82,12 @@ in
         };
         "/authelia".extraConfig = autheliaLocationSnippet;
       };
+    };
+
+    "latebutgreat.me" = {
+      enableACME = true;
+      forceSSL = true;
+      root = "/var/www/latebutgreat.me";
     };
 
     "ausm-keller.thym.it" = {
