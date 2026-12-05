@@ -187,7 +187,7 @@ in
       useACMEHost = domain;
       forceSSL = true;
       locations."/" = {
-        proxyPass = "http://127.0.0.1:8888";
+        proxyPass = "http://127.0.0.1:8889";
         recommendedProxySettings = true;
       };
     };
