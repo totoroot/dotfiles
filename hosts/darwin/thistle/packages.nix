@@ -66,7 +66,6 @@ in
     python313Packages.beautifulsoup4
     gotop
     # orbstack
-    vscodium
     inputs.rcat.packages.${pkgs.system}.default
     inputs.nixpkgs-handy.legacyPackages.${pkgs.system}.handy
   ];
