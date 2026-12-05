@@ -181,6 +181,17 @@ in
       };
     };
 
+    # Atuin has its own user authentication and encrypted client payloads.
+    # Do not place this API behind Authelia.
+    "atuin.${domain}" = {
+      useACMEHost = domain;
+      forceSSL = true;
+      locations."/" = {
+        proxyPass = "http://127.0.0.1:8888";
+        recommendedProxySettings = true;
+      };
+    };
+
     "ntfy.thym.it".locations = {
       "/".extraConfig = autheliaAuthSnippet thymITAutheliaHost;
       "/authelia".extraConfig = autheliaLocationSnippet;
