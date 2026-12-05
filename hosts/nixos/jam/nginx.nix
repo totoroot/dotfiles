@@ -100,33 +100,6 @@ in
       };
     };
 
-    "ausm-keller.at" = {
-      enableACME = true;
-      forceSSL = true;
-      root = "/var/www/ausm-keller.at";
-      serverAliases = [ "www.ausm-keller.at" ];
-      extraConfig = ''
-        error_page 404 /404.html;
-      '';
-      locations = {
-        "= /".extraConfig = ''
-          try_files /index.html =404;
-        '';
-        "= /404.html".extraConfig = ''
-          internal;
-        '';
-        "= /index.html".extraConfig = ''
-          return 301 /$is_args$args;
-        '';
-        "~ ^/(.+)\\.html$".extraConfig = ''
-          rewrite ^/(.+)\\.html$ /$1 permanent;
-        '';
-        "/".extraConfig = ''
-          try_files $uri $uri.html =404;
-        '';
-      };
-    };
-
     # API-only hostname: Windshift authenticates requests with scoped bearer
     # tokens. Do not add Authelia here; the REST API rejects session cookies.
     "api.delivery.thym.it" = {
