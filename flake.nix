@@ -176,8 +176,23 @@
         baseLib.genAttrs supportedSystems (sys:
           let
             pkgsFor = self.packages.${sys};
+            nixpkgsFor = import nixos {
+              system = sys;
+              config.allowUnfree = true;
+            };
           in
           {
+            update-locked-inputs = {
+              type = "app";
+              program = "${nixpkgsFor.writeShellApplication {
+                name = "update-locked-inputs";
+                runtimeInputs = [ nixpkgsFor.nixVersions.stable nixpkgsFor.git ];
+                text = ''
+                  nix flake update
+                  git commit -m "chore(flake): update locked inputs"
+                '';
+              }}/bin/update-locked-inputs";
+            };
             beautiful-mermaid = {
               type = "app";
               program = "${pkgsFor.beautiful-mermaid}/bin/beautiful-mermaid";
