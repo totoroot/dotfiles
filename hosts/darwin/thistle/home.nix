@@ -19,6 +19,7 @@
     enableGhostty = true;
   };
 
+  modules.home.atuin.syncAddress = "https://atuin.thym.it";
   modules.home.gitlab-cli.enable = true;
 
   programs.zsh.initContent = ''
