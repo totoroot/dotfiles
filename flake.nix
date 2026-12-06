@@ -189,7 +189,8 @@
                 runtimeInputs = [ nixpkgsFor.nixVersions.stable nixpkgsFor.git ];
                 text = ''
                   nix flake update
-                  git commit -m "chore(flake): update locked inputs"
+                  bin/check-fleet
+                  git commit flake.lock -m "chore(flake): update locked inputs"
                 '';
               }}/bin/update-locked-inputs";
             };
