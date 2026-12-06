@@ -5,7 +5,18 @@
     port = 8889;
     openRegistration = false;
 
-    # Use jam's local PostgreSQL instance and its declarative atuin role/database.
+    # The upstream module enables PostgreSQL provisioning too. Keep this explicit
+    # in jam's service config so the role and database are unambiguous here.
     database.createLocally = true;
+  };
+
+  services.postgresql = {
+    ensureDatabases = [ "atuin" ];
+    ensureUsers = [
+      {
+        name = "atuin";
+        ensureDBOwnership = true;
+      }
+    ];
   };
 }
