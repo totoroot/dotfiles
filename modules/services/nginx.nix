@@ -464,7 +464,7 @@ in
 
     security.acme.certs."${thymITDomain}" = {
       domain = thymITDomain;
-      extraDomainNames = [ "www.${thymITDomain}" ];
+      extraDomainNames = [ "www.${thymITDomain}" "atuin.${thymITDomain}" ];
       webroot = acmeChallengeWebroot;
       group = "nginx";
       server = "https://acme-v02.api.letsencrypt.org/directory";

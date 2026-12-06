@@ -164,8 +164,8 @@ in
 
     # Atuin has its own user authentication and encrypted client payloads.
     # Do not place this API behind Authelia.
-    "atuin.${domain}" = {
-      useACMEHost = domain;
+    "atuin.thym.it" = {
+      useACMEHost = "thym.it";
       forceSSL = true;
       locations."/" = {
         proxyPass = "http://127.0.0.1:8889";
