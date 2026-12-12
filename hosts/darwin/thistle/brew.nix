@@ -18,6 +18,7 @@
       "obs"
       "sensiblesidebuttons"
       "wacom-tablet"
+      "ivpn"
       # Menu bar internet radio player
       "radiola"
   ];

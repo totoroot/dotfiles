@@ -10,7 +10,6 @@ in
     packageNames = [
       # Explicitly allow the unfree GUI applications installed below.
       "android-studio"
-      "ivpn"
       "tidal"
     ];
   };
@@ -54,7 +53,6 @@ in
     alt-tab-macos
     autoraise
     android-studio
-    ivpn
     inkscape
     lunar
     prusa-slicer
