@@ -22,7 +22,4 @@
   modules.home.atuin.syncAddress = "https://atuin.thym.it";
   modules.home.gitlab-cli.enable = true;
 
-  programs.zsh.initContent = ''
-    eval "$(/opt/homebrew/bin/brew shellenv)"
-  '';
 }

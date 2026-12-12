@@ -1,19 +1,17 @@
-{ pkgs, inputs, lib, ... }:
+{ pkgs, inputs, ... }:
 let
   gdk = pkgs.google-cloud-sdk.withExtraComponents( with pkgs.google-cloud-sdk.components; [
     gke-gcloud-auth-plugin
   ]);
 in
 {
-  modules.home.zsh.rcInit = lib.mkAfter ''
-    # Copy the most recent Codex session reply to the clipboard.
-    vibe(){ tail -n2 $(ls -t ~/.codex/sessions/*/*/*/*.jsonl | head -n1) | jq -r 'select(.payload.content) |.payload.content[0].text' | kitten clipboard; }
-  '';
-
   modules.home.unfreePackages = {
     enable = true;
     packageNames = [
-      # "orbstack"
+      # Explicitly allow the unfree GUI applications installed below.
+      "android-studio"
+      "ivpn"
+      "tidal"
     ];
   };
 
@@ -27,7 +25,6 @@ in
     htop
     jq
     joshuto
-    lf
     clolcat
     mpv
     nixpkgs-review
@@ -38,8 +35,6 @@ in
     unzip
     wget
     yamllint
-    yq-go
-    helix
     shellcheck
     signal-desktop
     gdk
@@ -58,6 +53,14 @@ in
     karabiner-elements
     alt-tab-macos
     autoraise
+    android-studio
+    ivpn
+    inkscape
+    lunar
+    prusa-slicer
+    siyuan
+    tidal
+    xquartz
     python313
     python313Packages.virtualenv
     python313Packages.pip

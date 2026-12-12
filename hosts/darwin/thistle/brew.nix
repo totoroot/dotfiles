@@ -12,23 +12,14 @@
   homebrew.casks = [
       "ungoogled-chromium"
       "gimp"
-      "eurkey"
       "gpg-suite"
       "hiddenbar"
       "krita"
       "obs"
       "sensiblesidebuttons"
-      "xquartz"
-      "lunar"
-      "inkscape"
-      "siyuan"
-      "android-studio"
       "waterfox"
       "wacom-tablet"
-      "tidal"
-      "ivpn"
       # Menu bar internet radio player
       "radiola"
-      "prusaslicer"
   ];
 }
