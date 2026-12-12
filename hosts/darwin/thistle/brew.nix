@@ -17,7 +17,6 @@
       "krita"
       "obs"
       "sensiblesidebuttons"
-      "waterfox"
       "wacom-tablet"
       # Menu bar internet radio player
       "radiola"
