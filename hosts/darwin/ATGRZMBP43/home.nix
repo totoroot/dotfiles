@@ -2,6 +2,8 @@
 
 let
   configDir = "$HOME/.config";
+  # Keep the cached ARM64 QOwnNotes build until the main pin has a substitute.
+  qownnotesPkgs = (builtins.getFlake "github:NixOS/nixpkgs/aa994752b26810444f71141fd14eb427c0748824?narHash=sha256-TlmpqH6o1ciXoNPdBIHY8RT2AiH9EOpE5wBr7PCz4eI%3D").legacyPackages.${pkgs.stdenv.hostPlatform.system};
 in
 {
   home = {
@@ -32,7 +34,10 @@ in
     enable = true;
     directoryProfiles.enable = true;
   };
-  modules.home.qownnotes.enable = true;
+  modules.home.qownnotes = {
+    enable = true;
+    package = qownnotesPkgs.qownnotes;
+  };
 
   home.packages = [ pkgs.signal-desktop ];
 

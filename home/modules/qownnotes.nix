@@ -8,12 +8,13 @@ in
 {
   options.modules.home.qownnotes = {
     enable = mkBoolOpt false;
+    package = lib.mkPackageOption pkgs "qownnotes" { };
   };
 
   config = mkIf cfg.enable {
-    home.packages = with pkgs; [
+    home.packages = [
       # QOwnNotes - Plain-text file markdown note taking with Nextcloud integration
-      qownnotes
+      cfg.package
     ];
   };
 }
