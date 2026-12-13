@@ -25,9 +25,8 @@ in
     enableGhostty = true;
   };
 
-  # Use the signed upstream app for reliable macOS LaunchServices support.
-  # Home Manager still manages the profile files, but not the Firefox app.
-  modules.home.firefox.installPackage = false;
+  # Keep the recovered Firefox profile untouched in its original directory.
+  modules.home.firefox.darwinNixProfile = "nix-trial.default";
 
   modules.home.gitlab-cli = {
     enable = true;

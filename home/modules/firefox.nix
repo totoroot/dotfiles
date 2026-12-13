@@ -2,8 +2,15 @@
 
 let
   cfg = config.modules.home.firefox;
+  useSeparateDarwinProfile = pkgs.stdenv.hostPlatform.isDarwin && cfg.installPackage && cfg.darwinNixProfile != null;
   profileBasePath = if pkgs.stdenv.hostPlatform.isDarwin then "Library/Application Support/Firefox/Profiles" else ".mozilla/firefox";
   profilePath = "${profileBasePath}/${cfg.profileDirectory}";
+  # With the legacy HM activator, an empty directory in home-files keeps an
+  # old target out of orphan cleanup without creating or replacing a home link.
+  preserveProfileLink = {
+    source = pkgs.runCommandLocal "firefox-profile-link-keep" { } ''mkdir "$out"'';
+    recursive = true;
+  };
   extensionPackage = ext: pkgs.fetchurl {
     url = ext.url;
     sha256 = ext.sha256;
@@ -36,6 +43,16 @@ in
       type = bool;
       default = true;
       description = "Whether Home Manager installs the Firefox package.";
+    };
+
+    darwinNixProfile = lib.mkOption {
+      type = nullOr str;
+      default = null;
+      description = ''
+        Name and directory of a fresh default profile for Nix Firefox on macOS.
+        Uses a separate application data directory and leaves existing
+        profileDirectory links for the signed Firefox app untouched.
+      '';
     };
 
     profileDirectory = lib.mkOption {
@@ -211,14 +228,21 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    home.packages = lib.optional cfg.installPackage cfg.package;
+    home.packages = lib.optional (cfg.installPackage && !useSeparateDarwinProfile) cfg.package;
 
     # Home Manager writes native macOS policies for the signed Homebrew app.
     # Let Firefox install the pinned XPIs instead of sideloading profile symlinks.
-    # No profiles are declared here, so Firefox retains its writable registry.
+    # Only the separate Nix profile gets a declarative registry.
     programs.firefox = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
       enable = true;
-      package = null;
+      package = if useSeparateDarwinProfile then cfg.package else null;
+      configPath = lib.mkIf useSeparateDarwinProfile "Library/Application Support/org.nixos.firefox";
+      profiles = lib.mkIf useSeparateDarwinProfile {
+        ${cfg.darwinNixProfile} = {
+          inherit (cfg) settings extraConfig userContent;
+          userChrome = cfg.userChrome + "\n" + cfg.extraUserChrome;
+        };
+      };
       darwinDefaultsId = "org.mozilla.firefox";
       policies.ExtensionSettings = builtins.listToAttrs (map (ext: {
         name = ext.id;
@@ -233,7 +257,11 @@ in
     home.file =
       (builtins.listToAttrs (map mkExtensionFile
         (lib.optionals (!pkgs.stdenv.hostPlatform.isDarwin) cfg.extensions)))
-      // {
+      // (if useSeparateDarwinProfile then {
+        "${profilePath}/user.js" = preserveProfileLink;
+        "${profilePath}/chrome/userChrome.css" = preserveProfileLink;
+        "${profilePath}/chrome/userContent.css" = preserveProfileLink;
+      } else {
         "${profilePath}/user.js" = lib.mkIf (cfg.settings != { } || cfg.extraConfig != "") {
           text = userJsText;
         };
@@ -243,6 +271,6 @@ in
         "${profilePath}/chrome/userContent.css" = lib.mkIf (cfg.userContent != "") {
           text = cfg.userContent;
         };
-      };
+      });
   };
 }
