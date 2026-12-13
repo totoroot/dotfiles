@@ -222,6 +222,12 @@ in
           url = "https://addons.mozilla.org/firefox/downloads/file/4721638/ublock_origin-1.70.0.xpi";
           sha256 = "sha256-8nMNKHcAV2OkXXZXSYkuk29JyucT0o96puoxRFS4nPE=";
         }
+        # SponsorBlock: https://addons.mozilla.org/en-US/firefox/addon/sponsorblock/
+        {
+          id = "sponsorBlocker@ajay.app";
+          url = "https://addons.mozilla.org/firefox/downloads/file/4897574/sponsorblock-6.1.7.xpi";
+          sha256 = "sha256-DVDhYyxvFe4VpUPmcOHFcpdGBaXAJiKRbgjgJoA9+D8=";
+        }
       ];
       description = "Pinned extensions to install declaratively. On macOS, native Firefox policies install them in every profile. On Linux, they are linked into the selected profile.";
     };
