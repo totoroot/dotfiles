@@ -250,6 +250,21 @@ in
         };
       };
       darwinDefaultsId = "org.mozilla.firefox";
+      policies = {
+        OfferToSaveLogins = false;
+        PasswordManagerEnabled = false;
+        SearchEngines = {
+          Add = [
+            {
+              Name = "DuckDuckGo HTML";
+              URLTemplate = "https://html.duckduckgo.com/html/?q={searchTerms}";
+              Method = "GET";
+            }
+          ];
+          Default = "DuckDuckGo HTML";
+          DefaultPrivate = "DuckDuckGo HTML";
+        };
+      };
       policies.ExtensionSettings = builtins.listToAttrs (map (ext: {
         name = ext.id;
         value = {
