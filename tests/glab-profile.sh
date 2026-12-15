@@ -30,4 +30,20 @@ check "$HOME/Development/private/nested" private
 check "$HOME/alias" private
 check "$HOME/Development/private-other" default
 check "$HOME" default
+
+unset GLAB_CONFIG_DIR
+(
+  cd "$HOME"
+  source "$root/home/modules/glab-profile.sh"
+  [[ ! ${GLAB_CONFIG_DIR+x} ]]
+)
+mkdir -p "$HOME/.config/glab-cli"
+printf '{}\n' > "$HOME/.config/glab-cli/config.yml"
+(
+  cd "$HOME/Development/private-other"
+  source "$root/home/modules/glab-profile.sh"
+  [[ $GLAB_CONFIG_DIR == "$HOME/.config/glab-cli" ]]
+)
+GLAB_CONFIG_DIR="$fixture/explicit" check "$HOME" default
+check "$HOME/Development/private" private
 printf 'glab profile routing tests passed\n'

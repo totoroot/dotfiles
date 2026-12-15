@@ -7,5 +7,8 @@ if [[ -n $private_root && ( $current_dir == "$private_root" || $current_dir == "
   export DOTFILES_GLAB_PRIVATE=1
   # Ambient tokens override the selected profile. Do not use them here.
   unset GITLAB_TOKEN GITLAB_ACCESS_TOKEN OAUTH_TOKEN GLAB_IS_OAUTH2
+elif [[ -z ${GLAB_CONFIG_DIR:-} && -f $HOME/.config/glab-cli/config.yml ]]; then
+  # Keep glab's legacy path precedence without probing for duplicate configs.
+  export GLAB_CONFIG_DIR="$HOME/.config/glab-cli"
 fi
 umask 077

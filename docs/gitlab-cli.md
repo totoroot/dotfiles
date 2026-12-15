@@ -11,6 +11,8 @@ On `ATGRZMBP43`:
 
 The wrapper uses the physical working directory. It ignores inherited GitLab token variables and `GLAB_CONFIG_DIR` in the private tree so they cannot silently select the work account there. Outside that tree, explicit environment overrides still work as usual.
 
+If `~/.config/glab-cli/config.yml` exists, the wrapper selects it explicitly for the work profile unless `GLAB_CONFIG_DIR` is set. This preserves glab's normal precedence and avoids a duplicate-config warning when the macOS Application Support copy also exists. Otherwise glab discovers its work config normally.
+
 ## First login on ATGRZMBP43
 
 Sign into the matching GitLab.com account in your browser before approving each OAuth login. Use separate browser profiles or sign out of the other account first.
