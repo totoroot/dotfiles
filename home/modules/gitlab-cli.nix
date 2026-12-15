@@ -39,6 +39,12 @@ in
   ];
 
   config = mkIf cfg.enable {
+    xdg.configFile."glab-tui/config.toml" = mkIf cfg.tui.enable {
+      text = ''
+        theme_preset = "dracula"
+      '';
+    };
+
     home.packages = [ selectedGlab ] ++ optionals cfg.tui.enable [
       glabTui
       (pkgs.writeShellScriptBin "gt" ''

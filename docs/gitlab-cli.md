@@ -43,4 +43,6 @@ gt
 
 Select **Pipelines** in the TUI.
 
+Home Manager sets the built-in Dracula theme in `~/.config/glab-tui/config.toml`. Change global settings in `home/modules/gitlab-cli.nix` rather than saving them from the TUI. Per-repository settings can still be saved in the checkout.
+
 Unlike Invocra with a `read_api` token, this uses your existing `glab` permissions. The UI can retry or cancel jobs and make other changes. Update it through Nix rather than the in-app updater. Invocra's local configuration and Keychain entries are preserved.
