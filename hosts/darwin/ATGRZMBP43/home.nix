@@ -33,6 +33,7 @@ in
   modules.home.gitlab-cli = {
     enable = true;
     directoryProfiles.enable = true;
+    tui.enable = true;
   };
   modules.home.qownnotes = {
     enable = true;

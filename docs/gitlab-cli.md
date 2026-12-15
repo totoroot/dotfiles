@@ -32,3 +32,15 @@ Skip the second login if the verification command already shows `mattthym`. On `
 On macOS the logins are stored in Keychain, with separate entries for the two profiles on `ATGRZMBP43`. Do not use `--insecure-storage` or place a token in the repo. This changes `glab` API authentication, not the SSH identity used by ordinary Git commands.
 
 Run `bash tests/glab-profile.sh` after editing the routing script. The test does not contact GitLab or read real credentials.
+
+## Pipeline dashboard on ATGRZMBP43
+
+`gt` opens `glab-tui` on this Mac. `glab` remains the CLI, and `glab-tui` also works by its original name. The TUI replaces Invocra and calls the same directory-aware `glab`, so it reuses the active account and needs no separate token. Open it from the local checkout of the project you want to monitor:
+
+```sh
+gt
+```
+
+Select **Pipelines** in the TUI.
+
+Unlike Invocra with a `read_api` token, this uses your existing `glab` permissions. The UI can retry or cancel jobs and make other changes. Update it through Nix rather than the in-app updater. Invocra's local configuration and Keychain entries are preserved.

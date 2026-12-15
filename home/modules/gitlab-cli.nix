@@ -18,11 +18,20 @@ let
     ${builtins.readFile ./glab-profile.sh}
     exec ${lib.getExe glab} "$@"
   '';
+  selectedGlab = if cfg.directoryProfiles.enable then pkgs.symlinkJoin {
+    name = "glab-with-profiles";
+    paths = [ routedGlab glab ];
+  } else pkgs.glab;
+  glabTui = (pkgs.glab-tui.override { glab = selectedGlab; }).overrideAttrs (_: {
+    # Tests mutate process-wide config environment variables.
+    dontUseCargoParallelTests = true;
+  });
 in
 {
   options.modules.home.gitlab-cli = {
     enable = mkBoolOpt false;
     directoryProfiles.enable = mkEnableOption "directory-based routing for separate GitLab CLI accounts";
+    tui.enable = mkEnableOption "glab-tui using the configured GitLab CLI";
   };
 
   imports = [
@@ -30,11 +39,11 @@ in
   ];
 
   config = mkIf cfg.enable {
-    home.packages = [
-      (if cfg.directoryProfiles.enable then pkgs.symlinkJoin {
-        name = "glab-with-profiles";
-        paths = [ routedGlab glab ];
-      } else pkgs.glab)
+    home.packages = [ selectedGlab ] ++ optionals cfg.tui.enable [
+      glabTui
+      (pkgs.writeShellScriptBin "gt" ''
+        exec ${lib.getExe glabTui} "$@"
+      '')
     ];
   };
 }
