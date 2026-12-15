@@ -254,15 +254,8 @@ in
         OfferToSaveLogins = false;
         PasswordManagerEnabled = false;
         SearchEngines = {
-          Add = [
-            {
-              Name = "DuckDuckGo HTML";
-              URLTemplate = "https://html.duckduckgo.com/html/?q={searchTerms}";
-              Method = "GET";
-            }
-          ];
-          Default = "DuckDuckGo HTML";
-          DefaultPrivate = "DuckDuckGo HTML";
+          Default = "DuckDuckGo";
+          DefaultPrivate = "DuckDuckGo";
         };
       };
       policies.ExtensionSettings = builtins.listToAttrs (map (ext: {
