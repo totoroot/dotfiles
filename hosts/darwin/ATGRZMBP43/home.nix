@@ -35,6 +35,7 @@ in
     directoryProfiles.enable = true;
     tui.enable = true;
   };
+  modules.home.trash.retentionDays = 30;
   modules.home.qownnotes = {
     enable = true;
     package = qownnotesPkgs.qownnotes;
