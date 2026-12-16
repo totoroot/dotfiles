@@ -45,6 +45,7 @@ in
 
   modules.home.firefox.settings = {
     "browser.nova.enabled" = false;
+    "browser.toolbars.bookmarks.visibility" = "never";
   };
 
   modules.home.llm.piAgentSettingsOverride = {
