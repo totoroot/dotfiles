@@ -256,6 +256,14 @@ in
         SearchEngines = {
           Default = "DuckDuckGo";
           DefaultPrivate = "DuckDuckGo";
+          Add = [
+            {
+              Name = "DuckDuckGo HTML";
+              Alias = "@duh";
+              URLTemplate = "https://html.duckduckgo.com/{searchTerms}?ia=web";
+              Method = "GET";
+            }
+          ];
         };
       };
       policies.ExtensionSettings = builtins.listToAttrs (map (ext: {
