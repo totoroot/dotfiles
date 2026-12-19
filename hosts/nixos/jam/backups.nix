@@ -17,6 +17,7 @@
       "/var/www"
       "/var/lib/vaultwarden"
       "/var/lib/wichtelwerkstatt"
+      "/var/lib/windshift"
     ] ++ lib.optionals config.modules.services.gramps-web.postgresql.enable (
       # The SQL dump does not contain the tree metadata, media, or signing secret.
       map (name: "/var/lib/gramps-web-postgresql/${name}") [ "trees" "media" "secret" ]
