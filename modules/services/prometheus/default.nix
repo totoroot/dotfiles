@@ -71,7 +71,7 @@ in
       enableReload = true;
       rules = [
         ''
-          groups:
+          ${optionalString (config.networking.hostName != "jam") "groups:"}
             - name: certificate-expiry
               rules:
                 - alert: CertificateExpiringSoon
