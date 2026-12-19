@@ -7,12 +7,8 @@
   homebrew.brews = [
       # CLI tool for executing mouse- and keyboard-related actions
       "cliclick"
-      "gnu-getopt"
-      "gnu-indent"
       "kube-ps1"
-      "qemu"
       "displayplacer"
-      "pup"
     ];
   homebrew.casks = [
       # Advanced file renaming utility
@@ -31,15 +27,10 @@
       "krita"
       "obs"
       "sensiblesidebuttons"
+      # The Nix package needs separate system LaunchAgents and LaunchDaemons.
       "xquartz"
-      "lunar"
-      "inkscape"
-      "siyuan"
-      "android-studio"
-      "tidal"
       # Menu bar internet radio player
       "radiola"
-      "prusaslicer"
       "vlc"
       "zen"
   ];

@@ -3,6 +3,11 @@ let
   gdk = pkgs.google-cloud-sdk.withExtraComponents( with pkgs.google-cloud-sdk.components; [
     gke-gcloud-auth-plugin
   ]);
+  # Match Homebrew's util-linux getopt without adding its other commands to PATH.
+  gnu-getopt = pkgs.runCommand "gnu-getopt-${pkgs.util-linux.version}" { } ''
+    mkdir -p "$out/bin"
+    ln -s ${pkgs.util-linux.bin}/bin/getopt "$out/bin/getopt"
+  '';
 in
 {
   # modules.home.zsh.rcInit = lib.mkAfter ''
@@ -19,6 +24,18 @@ in
   };
 
   home.packages = with pkgs; [
+    # Migrated from Homebrew on this host
+    android-studio
+    datadog-pup
+    gnu-getopt
+    indent
+    inkscape
+    lunar
+    prusa-slicer
+    qemu
+    siyuan
+    tidal
+
     # Radically simple IT automation
     # ansible
     # Opinionated terminal GUI client
