@@ -1,7 +1,7 @@
 { ... }:
 {
   imports = [
-    ../../../home/modules/helix.nix
+    ../../../home/bridge.nix
   ];
 
   home.file = {
@@ -9,8 +9,5 @@
     "dls/.use".text = "downloads";
     "nts/.use".text = "notes";
     "tmp/.use".text = "temporary files";
-    "trash/".source = "/home/mathym/.local/share/Trash/files/";
   };
-
-  modules.home.helix.enable = true;
 }

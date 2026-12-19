@@ -133,16 +133,16 @@
       };
       inherit (moduleLib) mapModules mapModulesRec;
 
-      mkPkgs = pkgs: extraOverlays: import pkgs {
-        inherit system;
+      mkPkgs = pkgs: extraOverlays: targetSystem: import pkgs {
+        system = targetSystem;
         # Allow the use of unfree software
         config.allowUnfree = true;
         overlays = extraOverlays;
       };
       # Use different channels for installed packages for increased flexibility
-      pkgs = mkPkgs nixos [ ];
-      unstable = mkPkgs nixos-unstable [ ];
-      nixpkgs = mkPkgs nixpkgs [ ];
+      pkgs = mkPkgs nixos [ ] system;
+      unstable = mkPkgs nixos-unstable [ ] system;
+      nixpkgs = mkPkgs nixpkgs [ ] system;
 
       lib = nixos.lib.extend
         (self: _super: { my = import ./lib { inherit pkgs inputs; lib = self; }; });
@@ -257,13 +257,19 @@
 
       # Configuration for NixOS hosts
       nixosConfigurations =
-        builtins.mapAttrs (_: host: lib.my.mkNixosHost host.path {
-          inherit system pkgs;
-          extraModules = [
-            inputs.sops-nix.nixosModules.sops
-            inputs.spliit.nixosModules.default
-          ];
-        }) hosts.nixosConfigurations;
+        builtins.mapAttrs (_: host:
+          let
+            hostSystem = host.system or system;
+            hostPkgs = if hostSystem == system then pkgs else mkPkgs nixos [ ] hostSystem;
+          in
+          lib.my.mkNixosHost host.path {
+            system = hostSystem;
+            pkgs = hostPkgs;
+            extraModules = [
+              inputs.sops-nix.nixosModules.sops
+              inputs.spliit.nixosModules.default
+            ];
+          }) hosts.nixosConfigurations;
 
       # Configuration for macOS using Nix, nix-darwin and home-manager
       darwinConfigurations =

@@ -3,7 +3,7 @@
 # Board-specific installation notes can be found here:
 # https://nixos.wiki/wiki/NixOS_on_ARM/Raspberry_Pi_3#Board-specific_installation_notes
 
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 {
   imports = [
@@ -13,8 +13,9 @@
     # ./pre-flake.nix
     # Enable this before installing with dotfiles flake
     ../personal.nix
-    ./home.nix
   ];
+
+  home-manager.users.${config.user.name} = import ./home.nix;
 
   modules = {
     nix.atticCache = {
@@ -32,21 +33,12 @@
       enableCheck = true;
     };
     shell = {
-      aerc.enable = false;
-      archive.enable = true;
-      borg.enable = true;
       cli.enable = false;
       devenv.enable = false;
       devops.enable = false;
-      git.enable = true;
       gnupg.enable = true;
-      iperf.enable = true;
-      lf.enable = true;
-      nu.enable = true;
-      pass.enable = true;
       taskell.enable = false;
       utilities.enable = true;
-      zsh.enable = true;
     };
     services = {
       ssh.enable = true;
