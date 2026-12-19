@@ -59,12 +59,13 @@ in
     siyuan
     tidal
     xquartz
-    python313
+    python315
     python313Packages.virtualenv
     python313Packages.pip
     python313Packages.pip-tools
     python313Packages.pylint
     python313Packages.beautifulsoup4
+    rapidraw
     gotop
     # orbstack
     inputs.rcat.packages.${pkgs.system}.default

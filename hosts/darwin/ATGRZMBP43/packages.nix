@@ -33,6 +33,7 @@ in
     lunar
     prusa-slicer
     qemu
+    rapidraw
     siyuan
     tidal
 
@@ -140,7 +141,7 @@ in
   	autoraise
 
     ## Python
-    python313
+    python315
     python313Packages.virtualenv
     python313Packages.pip
     python313Packages.pip-tools
