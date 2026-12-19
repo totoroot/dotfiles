@@ -1,20 +1,34 @@
 { lib
 , fetchgit
+, fetchurl
 , buildGo127Module
+, go_1_27
 , buildNpmPackage
-, nodejs_24
+, nodejs_26
 , git
 }:
 
 let
+  go_1_27_5 = go_1_27.overrideAttrs (old: rec {
+    version = "1.27.5";
+    src = fetchurl {
+      url = "https://go.dev/dl/go${version}.src.tar.gz";
+      hash = "sha256-cri6xmlmaxpycG8HA7q/iTbzFhg6/UzcR5rbKlmzR3k=";
+    };
+  });
+
+  # The locked nixpkgs revision has Go 1.27.4, but this release requires 1.27.5.
+  # Build a matching toolchain until the package set catches up.
+  useGo1275 = ''export PATH=${go_1_27_5}/bin:$PATH'';
+
   pname = "windshift";
-  version = "0.8.9";
-  rev = "ed6124bc3686a30d440678878518e4d49f8d3976";
+  version = "1.0.0-rc3";
+  rev = "c50fbd92ea1bbf95ae4cc1372b679de1a59aa96c";
 
   src = fetchgit {
-    url = "https://github.com/Windshiftapp/core.git";
+    url = "https://github.com/Windshiftapp/windshift.git";
     inherit rev;
-    hash = "sha256-cRGysC7N0TMlwmIPKNt/CDL+Dmxn4tqw249aLbTzL/g=";
+    hash = "sha256-cAvFhs8ILG1BLsSOKvydOhOaOGp1rd3uDyKl0YaBnDo=";
   };
 
   frontend = buildNpmPackage {
@@ -22,9 +36,9 @@ let
     inherit version src;
 
     sourceRoot = "${src.name}/frontend";
-    nodejs = nodejs_24;
+    nodejs = nodejs_26;
     npmDepsFetcherVersion = 2;
-    npmDepsHash = "sha256-g+DFQdBxNrFSQq0rprmAApCaevcvk3EeIJejQIK0ZTo=";
+    npmDepsHash = "sha256-okLXUe60B71bvb5R8CdsLPFUvOtj48G2X0qSGPeJ2wk=";
 
     # Upstream pins exact Node/npm patch releases; nixpkgs patch differences
     # are acceptable for this frontend build.
@@ -49,10 +63,14 @@ in
 buildGo127Module {
   inherit pname version src;
 
-  vendorHash = "sha256-5GvviGtgPoofDXYrsUJrwOyfRG91l+YeT2Kc3BlYrlY=";
+  vendorHash = "sha256-/LUZ7kKT8DIdDmgHaZsm+7d9l5w6an/mUKm8EwNFS+Y=";
   subPackages = [ "." ];
 
   nativeBuildInputs = [ git ];
+  preConfigure = useGo1275;
+  overrideModAttrs = _finalAttrs: previousAttrs: {
+    preConfigure = (previousAttrs.preConfigure or "") + "\n" + useGo1275;
+  };
 
   env.CGO_ENABLED = 0;
   env.GOTOOLCHAIN = "local";
