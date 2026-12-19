@@ -9,6 +9,13 @@ in
     enableServer = mkEnableOption "Attic binary cache server";
     enableClient = mkEnableOption "Attic binary cache client";
 
+    useAsSubstituter = mkOption {
+      type = types.bool;
+      # Re-enable once purple is back online.
+      default = false;
+      description = "Use the Attic cache as a Nix substituter.";
+    };
+
     host = mkOption {
       type = types.str;
       default = "purple-ts";
@@ -135,11 +142,13 @@ in
         {
           connect-timeout = 1;
           download-attempts = 1;
-          substituters = lib.mkForce [
-            (if cfg.substituterUrl != null then cfg.substituterUrl else "http://${cfg.host}:${toString cfg.port}/${cfg.cacheName}")
-            "https://cache.nixos.org/"
-            "https://nix-community.cachix.org"
-          ];
+          substituters = lib.mkForce (
+            lib.optional cfg.useAsSubstituter (if cfg.substituterUrl != null then cfg.substituterUrl else "http://${cfg.host}:${toString cfg.port}/${cfg.cacheName}")
+            ++ [
+              "https://cache.nixos.org/"
+              "https://nix-community.cachix.org"
+            ]
+          );
         }
         (mkIf (cfg.publicKey != null) {
           trusted-public-keys = [ cfg.publicKey ];
