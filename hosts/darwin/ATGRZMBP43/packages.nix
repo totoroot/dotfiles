@@ -25,7 +25,6 @@ in
 
   home.packages = with pkgs; [
     # Migrated from Homebrew on this host
-    android-studio
     datadog-pup
     gnu-getopt
     indent
