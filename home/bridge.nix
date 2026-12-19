@@ -1,4 +1,4 @@
-{ ... }:
+{ lib, ... }:
 
 {
   imports = [
@@ -35,7 +35,8 @@
     ./modules/unfree-packages.nix
     ./modules/viddy.nix
     ./modules/firefox.nix
-    ./modules/vim.nix
     ./modules/zsh.nix
   ];
+
+  modules.home.helix.enable = lib.mkDefault true;
 }

@@ -46,10 +46,7 @@ in
         ];
       };
     };
-    editors = {
-      default = "micro";
-      vim.enable = true;
-    };
+    editors.default = "micro";
     shell = {
       utilities.enable = true;
     };
@@ -518,7 +515,6 @@ in
       borg.enable = true;
       duf.enable = true;
       git.enable = true;
-      helix.enable = true;
       lf.enable = true;
       micro.enable = true;
       nushell.enable = true;

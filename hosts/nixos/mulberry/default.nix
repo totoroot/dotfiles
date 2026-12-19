@@ -31,9 +31,6 @@
       systems = [ "aarch64-linux" ];
       enableCheck = true;
     };
-    editors = {
-      vim.enable = true;
-    };
     shell = {
       aerc.enable = false;
       archive.enable = true;

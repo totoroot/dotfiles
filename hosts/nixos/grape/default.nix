@@ -114,9 +114,6 @@
       rust.enable = true;
       scala.enable = false;
     };
-    editors = {
-      vim.enable = true;
-    };
     hardware = {
       audio.enable = true;
       bluetooth.enable = true;
@@ -250,7 +247,6 @@
       sshHosts.enable = true;
       trash.enable = true;
       viddy.enable = true;
-      vim.enable = true;
       zsh.enable = true;
     };
   };

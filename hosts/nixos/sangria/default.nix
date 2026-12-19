@@ -88,9 +88,6 @@
       rust.enable = false;
       scala.enable = false;
     };
-    editors = {
-      vim.enable = true;
-    };
     hardware = {
       audio.enable = true;
       bluetooth.enable = true;

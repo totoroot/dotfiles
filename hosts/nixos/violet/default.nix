@@ -22,10 +22,7 @@
       rust.enable = false;
       scala.enable = false;
     };
-    editors = {
-      default = "micro";
-      vim.enable = true;
-    };
+    editors.default = "micro";
     hardware = {
       audio.enable = true;
       bluetooth.enable = true;
@@ -323,7 +320,6 @@
       devenv.enable = true;
       duf.enable = true;
       git.enable = true;
-      helix.enable = true;
       lf.enable = true;
       llm.enable = true;
       micro.enable = true;
