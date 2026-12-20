@@ -1,44 +1,26 @@
 # Jam identity rollout
 
-**Decision:** Keep Authelia for OIDC and Nginx forward-auth, and use LLDAP for web-based directory administration. This rollout starts with a private directory only. Authelia still uses its existing SOPS-backed users database. Application logins and access stay unchanged in this stage.
+**Decision:** Keep Authelia for OIDC and Nginx forward-auth. Manage users and group membership in Authelia's writable YAML file on Jam, not in Git. Nix still manages service configuration, backups, and access policy. Users use Authelia's portal for self-service password resets.
 
-| Managed in Nix | Managed in the LLDAP web UI |
-| --- | --- |
-| Service configuration, loopback listeners, secrets wiring, and backups | User accounts, group definitions, and membership |
-| Authelia rules that decide which groups may access each application | Which people belong to those groups |
+The LLDAP pilot is removed from the Jam configuration. The next activation stops the service. This does not drop the PostgreSQL database or role, migrate LLDAP users, or edit `secrets/jam.yaml`. The existing database is still covered by the cluster dump. Keep the LLDAP key seed with the database if you might restore the pilot. Its configuration is in Git history, starting at `2142b4cf`.
 
-Directory entries are state in PostgreSQL, not Nix configuration. The NixOS LLDAP module does not provision users or groups, and we won't add a custom provisioner. Kanidm's NixOS module can declare those entries, but that's not a reason to migrate when we want to manage them in the web UI. Revisit Kanidm during a broader identity redesign, not as part of this rollout. A future pilot should verify mobile OIDC, group-based access, self-service and admin-triggered email recovery, and a replacement for existing Nginx `auth_request` routes. Kanidm's LDAP interface is read-only, so don't assume Authelia can write password resets to it.
+Revisit Kanidm only for a broader identity redesign. A future pilot should verify mobile OIDC, group-based access, email recovery, and a replacement for existing Nginx `auth_request` routes.
 
-## Stage 1: Private directory
+## Stage 1: Writable user database and SMTP
 
-On Jam, add three independent values to the existing `secrets/jam.yaml` following the [secret provisioning runbook](secret-provisioning.md):
+Authelia seeds `/var/lib/authelia-main/users_database.yml` from the existing SOPS-managed `AUTHELIA_USERS_DATABASE` on its first start if the destination does not exist. The seed is not the live source of truth after that. Subsequent restarts, rebuilds, and edits to SOPS do not overwrite the live file. The file is owned by `authelia` with mode `0600`. The existing PostgreSQL database still holds Authelia's other persistent state, not its users. The daily Restic job now includes the live users file alongside the PostgreSQL cluster dump.
 
-| SOPS key | Value |
-| --- | --- |
-| `LLDAP_ADMIN_PASSWORD` | Strong random password for the initial `admin` login. Subsequent UI changes are not overwritten on restart. |
-| `LLDAP_KEY_SEED_ENV` | An environment-file line of the form `LLDAP_KEY_SEED=<32 random alphanumeric characters>`. Preserve the seed with database recovery material. Changing it is not a routine rotation and will make existing stored credentials unreadable. |
-| `LLDAP_JWT_SECRET` | Separate high-entropy random string for LLDAP sessions. |
+The notifier submits mail to Jam's own Postfix at `127.0.0.1:25` as `Authelia <admin@thym.it>`. Only that loopback hop is unauthenticated and unencrypted. No new SMTP credentials or public listener are needed.
 
-Keep recovery copies in Vaultwarden. Don't reuse Authelia's secrets or put any of these values in command arguments. LLDAP receives the admin password and JWT secret as systemd credentials, and reads the key seed from a root-owned systemd environment file. Both listeners bind to loopback and there is no Nginx route.
+1. On Jam, run `sudo nixos-rebuild dry-activate --flake .#jam` and review the service changes before switching. Check Postfix is active and listens on loopback port 25. If a live users file already exists at the destination, back it up and verify it is the intended source before switching. Do not remove it to retry migration.
+2. After switching, confirm `authelia-main.service` is active, `lldap.service` is stopped or absent, and the users file has owner `authelia` and mode `0600`. Check existing login before testing reset.
+3. Test resetting a non-admin account with a mailbox you control. Confirm the email arrives, the new password works, the old one fails, and the reset survives a service restart. Then verify the next Restic snapshot includes the live users file and test restoring it into a private scratch location. Keep existing Authelia SOPS keys available for recovery, including its storage encryption key.
 
-Review `sudo nixos-rebuild dry-activate --flake .#jam` before switching. This adds an `lldap` PostgreSQL database and role. After activation, verify both were created and LLDAP started:
+For user administration, back up the live file before editing it. Edit it on Jam, not in the repo. Use Authelia's CLI to generate password hashes when needed and reload by restarting Authelia after a manual edit. Don't overlap manual edits with password resets. Never send or commit the file or plaintext passwords. If rolling back to an older generation that uses SOPS directly, preserve the writable file first. The older generation will use the old account data and will not reflect resets or edits made since migration.
 
-```sh
-sudo -u postgres psql -d lldap -Atc 'SELECT current_database()'
-systemctl is-active lldap.service
-sudo journalctl -u lldap.service -b -n 40 --no-pager
-sudo ss -ltn '( sport = :3890 or sport = :17170 )'
-```
+## Stage 2: Group policy before onboarding
 
-If the database or role is missing, inspect `postgresql-setup.service` and its journal before retrying setup. Confirm both listeners are on `127.0.0.1`. From your workstation, open a tunnel with `ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:17170:127.0.0.1:17170 jam`, then visit `http://127.0.0.1:17170` and sign in as `admin`.
-
-In the LLDAP web UI, create `family`, `clients` and `admins` as application access groups. `admins` is not LLDAP's built-in directory administrator group. Start with test accounts. Do not copy Argon2 hashes into LLDAP or remove the current Authelia accounts. Use matching email addresses for existing Immich users and verify app account linking before disabling any existing login method.
-
-The `lldap` database is covered by Jam's PostgreSQL backup-all dump, which Restic snapshots. Before cutover, verify a fresh dump and snapshot contain the database, then test recovery into an isolated instance using the same key seed. The dump alone is not sufficient recovery material.
-
-## Stage 2: Policies before changing the backend
-
-Jam currently defaults to `one_factor`. Do not point the live Authelia at LLDAP with that policy. Explicitly approve the access map, prepare group rules with a deny default, and test the policies and LDAP integration before switching together. Keep the existing backend and administrator recovery credentials available for rollback.
+Jam currently defaults to `one_factor`. Do not add real family or client accounts until explicit group rules and a deny default are in place and tested. Keep access rules in Nix and group membership in the live users file. Test both allowed and denied access for each group before onboarding.
 
 | Application | Proposed access |
 | --- | --- |
@@ -47,6 +29,4 @@ Jam currently defaults to `one_factor`. Do not point the live Authelia at LLDAP 
 | `besucherinnen.<jam-domain>` (Plausible) | `clients` and designated operators. Plausible must still enforce per-site grants. Keep the public analytics script and event ingestion paths working. |
 | Administrative dashboards | `admins` with MFA. Confirm the intended access for each existing host before switching. |
 
-The current forward-auth hosts to review are `anzeigen`, `festplatten`, `grafana`, `loki`, `papier`, `prometheus`, `status`, `website`, `zugriffs` and `besucherinnen` on Jam's primary domain, plus `ausm-keller.thym.it`, `delivery.thym.it` and `ntfy.thym.it`. Confirm who needs the non-dashboard applications rather than assigning them by guesswork. Preserve the existing native-client and public-path exceptions for ntfy, Plausible and the Windshift API.
-
-Password recovery is unresolved and must be designed and tested before switching Authelia to LLDAP. Jam's current Authelia notifier is filesystem-based, not SMTP, and its SOPS-managed file backend is not a writable password store. LLDAP's LDAP interface is read-only, so Authelia cannot be assumed to change LLDAP passwords either. Keep the LLDAP UI private; do not promise self-service reset until a user-facing, email-capable flow is verified without exposing the admin UI. An admin reset through the private UI may be a fallback. Test allowed and denied access for each group, including an Immich mobile sign-in and a client account constrained to its Plausible sites. Enforce group access at the OIDC client policy for native OIDC applications.
+Review the existing forward-auth hosts: `anzeigen`, `festplatten`, `grafana`, `loki`, `papier`, `prometheus`, `status`, `website`, `zugriffs` and `besucherinnen` on Jam's primary domain, plus `ausm-keller.thym.it`, `delivery.thym.it` and `ntfy.thym.it`. Preserve the existing native-client and public-path exceptions for ntfy, Plausible and the Windshift API. Test Immich mobile sign-in and existing account linking before disabling any login method. Keep Immich media disposable until its independent backup and restore test are complete.

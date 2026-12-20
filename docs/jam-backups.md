@@ -10,7 +10,8 @@
 
 | Path | What it covers |
 | --- | --- |
-| `/var/backup/postgresql/all.sql.gz` | Fresh logical dump of the PostgreSQL cluster, including the Nextcloud and Vaultwarden databases |
+| `/var/backup/postgresql/all.sql.gz` | Fresh logical dump of the PostgreSQL cluster, including the Nextcloud, Vaultwarden, and Authelia databases |
+| `/var/lib/authelia-main/users_database.yml` | Authelia's live accounts, password hashes, and group membership after the [writable-file migration](jam-identity.md) |
 | `/var/vmail` | The configured mail store on jam. `/var/mail` is not where the virtual mailboxes live. |
 | `/var/lib/nextcloud` | Nextcloud data and local configuration |
 | `/var/www` | Deployed site files and assets |
