@@ -16,7 +16,19 @@ The notifier submits mail to Jam's own Postfix at `127.0.0.1:25` as `Authelia <a
 2. After switching, confirm `authelia-main.service` is active, `lldap.service` is stopped or absent, and the users file has owner `authelia` and mode `0600`. Check existing login before testing reset.
 3. Test resetting a non-admin account with a mailbox you control. Confirm the email arrives, the new password works, the old one fails, and the reset survives a service restart. Then verify the next Restic snapshot includes the live users file and test restoring it into a private scratch location. Keep existing Authelia SOPS keys available for recovery, including its storage encryption key.
 
-For user administration, back up the live file before editing it. Edit it on Jam, not in the repo. Use Authelia's CLI to generate password hashes when needed and reload by restarting Authelia after a manual edit. Don't overlap manual edits with password resets. Never send or commit the file or plaintext passwords. Rollbacks must preserve the writable file. A fresh host must restore it from a verified Restic snapshot before starting Authelia.
+### Add a user or set a temporary password
+
+Run these commands on Jam, in this order:
+
+```sh
+authelia crypto hash generate argon2
+sudoedit /var/lib/authelia-main/users_database.yml
+sudo systemctl restart authelia-main.service
+```
+
+The first command prompts for a password and confirmation, then prints a `Digest`. Put only the digest in the user's `password` field; deliver the chosen password through a secure channel. The `argon2` command uses Argon2id by default. In the YAML, add or update the user's entry under `users:`, with `disabled: false`, `displayname`, `email`, and a `groups` list. Use Authelia's existing YAML layout as the reference. Restart Authelia after the edit, then verify the user's login. Don't pass the password with `--password`, since command-line arguments can expose it.
+
+Don't overlap manual edits with password resets. Never send or commit the users file or plaintext passwords. Rollbacks must preserve the writable file. A fresh host must restore it from a verified Restic snapshot before starting Authelia.
 
 ## Stage 2: Group policy before onboarding
 
