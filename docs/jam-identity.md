@@ -1,8 +1,13 @@
 # Jam identity rollout
 
-Keep user and group membership in LLDAP. Keep application access policies in Nix. This rollout starts with a private directory only. Authelia still uses its existing SOPS-backed users database. Application logins stay unchanged, and no new users gain access to existing routes in this stage.
+**Decision:** Keep Authelia for OIDC and Nginx forward-auth, and use LLDAP for web-based directory administration. This rollout starts with a private directory only. Authelia still uses its existing SOPS-backed users database. Application logins and access stay unchanged in this stage.
 
-**Decision:** Keep Authelia for OIDC and Nginx forward-auth, and use LLDAP for web-based directory administration. Revisit Kanidm during a broader identity redesign, not as part of this rollout. A future pilot should verify mobile OIDC, group-based access, self-service and admin-triggered email recovery, and a replacement for existing Nginx `auth_request` routes. Kanidm's LDAP interface is read-only, so don't assume Authelia can write password resets to it.
+| Managed in Nix | Managed in the LLDAP web UI |
+| --- | --- |
+| Service configuration, loopback listeners, secrets wiring, and backups | User accounts, group definitions, and membership |
+| Authelia rules that decide which groups may access each application | Which people belong to those groups |
+
+Directory entries are state in PostgreSQL, not Nix configuration. The NixOS LLDAP module does not provision users or groups, and we won't add a custom provisioner. Kanidm's NixOS module can declare those entries, but that's not a reason to migrate when we want to manage them in the web UI. Revisit Kanidm during a broader identity redesign, not as part of this rollout. A future pilot should verify mobile OIDC, group-based access, self-service and admin-triggered email recovery, and a replacement for existing Nginx `auth_request` routes. Kanidm's LDAP interface is read-only, so don't assume Authelia can write password resets to it.
 
 ## Stage 1: Private directory
 
@@ -27,7 +32,7 @@ sudo ss -ltn '( sport = :3890 or sport = :17170 )'
 
 If the database or role is missing, inspect `postgresql-setup.service` and its journal before retrying setup. Confirm both listeners are on `127.0.0.1`. From your workstation, open a tunnel with `ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:17170:127.0.0.1:17170 jam`, then visit `http://127.0.0.1:17170` and sign in as `admin`.
 
-Create `family`, `clients` and `admins` as application access groups. `admins` is not LLDAP's built-in directory administrator group. Start with test accounts. Do not copy Argon2 hashes into LLDAP or remove the current Authelia accounts. Use matching email addresses for existing Immich users and verify app account linking before disabling any existing login method.
+In the LLDAP web UI, create `family`, `clients` and `admins` as application access groups. `admins` is not LLDAP's built-in directory administrator group. Start with test accounts. Do not copy Argon2 hashes into LLDAP or remove the current Authelia accounts. Use matching email addresses for existing Immich users and verify app account linking before disabling any existing login method.
 
 The `lldap` database is covered by Jam's PostgreSQL backup-all dump, which Restic snapshots. Before cutover, verify a fresh dump and snapshot contain the database, then test recovery into an isolated instance using the same key seed. The dump alone is not sufficient recovery material.
 
