@@ -542,6 +542,7 @@ in
       git.enable = true;
       lf.enable = true;
       micro.enable = true;
+      modernShell.enable = true;
       nushell.enable = true;
       sshHosts.enable = true;
       trash.enable = true;

@@ -120,12 +120,14 @@ zstyle ':completion:*:(ssh|scp|rsync):*:hosts-ipaddr' ignored-patterns '^(<->.<-
 
 # fzf
 if command -v fzf >/dev/null; then
-  # fuzzy completion with 'z' when called without args
-  unalias z 2> /dev/null
-  z() {
-    [ $# -gt 0 ] && _z "$*" && return
-    cd "$(_z -l 2>&1 | fzf --height 40% --nth 2.. --reverse --inline-info +s --tac --query "${*##-* }" | sed 's/^[0-9,.]* *//')"
-  }
+  # Only wrap 'z' when its legacy backend is loaded.
+  if (( $+functions[_z] || $+commands[_z] )); then
+    unalias z 2> /dev/null
+    z() {
+      [ $# -gt 0 ] && _z "$*" && return
+      cd "$(_z -l 2>&1 | fzf --height 40% --nth 2.. --reverse --inline-info +s --tac --query "${*##-* }" | sed 's/^[0-9,.]* *//')"
+    }
+  fi
 
   __git_log () {
     # format str implies:

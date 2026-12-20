@@ -29,6 +29,7 @@
     ./modules/nushell.nix
     ./modules/pass.nix
     ./modules/qownnotes.nix
+    ./modules/restic.nix
     ./modules/ssh-hosts.nix
     ./modules/sops.nix
     ./modules/trash.nix
