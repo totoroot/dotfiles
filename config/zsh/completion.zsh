@@ -120,15 +120,6 @@ zstyle ':completion:*:(ssh|scp|rsync):*:hosts-ipaddr' ignored-patterns '^(<->.<-
 
 # fzf
 if command -v fzf >/dev/null; then
-  # Only wrap 'z' when its legacy backend is loaded.
-  if (( $+functions[_z] || $+commands[_z] )); then
-    unalias z 2> /dev/null
-    z() {
-      [ $# -gt 0 ] && _z "$*" && return
-      cd "$(_z -l 2>&1 | fzf --height 40% --nth 2.. --reverse --inline-info +s --tac --query "${*##-* }" | sed 's/^[0-9,.]* *//')"
-    }
-  fi
-
   __git_log () {
     # format str implies:
     #  --abbrev-commit
@@ -162,15 +153,5 @@ if command -v fzf >/dev/null; then
 
   _fzf_complete_git_post() {
     sed -e 's/^[^a-z0-9]*//' | awk '{print $1}'
-  }
-
-  # pass completion suggested by @d4ndo (#362) (slightly modified)
-  _fzf_complete_pass() {
-    _fzf_complete '+m' "$@" < <(
-      local pwdir=${PASSWORD_STORE_DIR-~/.password-store/}
-      find "$pwdir" -name "*.gpg" -print |
-          sed -e "s#${pwdir}/\{0,1\}##" |
-          sed -e 's/\(.*\)\.gpg/\1/'
-    )
   }
 fi
