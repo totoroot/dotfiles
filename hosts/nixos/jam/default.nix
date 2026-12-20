@@ -297,6 +297,31 @@ in
     ];
   };
 
+  # Private trial. The existing public photo proxy still points at Violet.
+  services.immich = {
+    enable = true;
+    host = "127.0.0.1";
+    mediaLocation = "/mnt/immich/media";
+    machine-learning.enable = false;
+    settings.machineLearning.enabled = false;
+  };
+
+  systemd.services.immich-server = {
+    bindsTo = [ "mnt-immich.mount" ];
+    after = [ "mnt-immich.mount" ];
+    unitConfig.ConditionPathIsMountPoint = "/mnt/immich";
+    serviceConfig = {
+      CPUQuota = "200%";
+      Nice = 10;
+    };
+    preStart = lib.mkBefore ''
+      # Run this check as the service user, not root.
+      ${pkgs.coreutils}/bin/mkdir -p /mnt/immich/media || exit 1
+      probe=$(${pkgs.coreutils}/bin/mktemp /mnt/immich/media/.immich-write-check.XXXXXX) || exit 1
+      ${pkgs.coreutils}/bin/rm -- "$probe"
+    '';
+  };
+
   # Expose the dashboard only through the Authelia-protected virtual host.
   services.changedetection-io = {
     enable = true;

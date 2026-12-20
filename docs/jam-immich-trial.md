@@ -1,6 +1,6 @@
 # Immich storage trial on Jam
 
-The writable `immich-trial` subaccount on [`pantry`](pantry.md) is separate from `jam-restic`. This stage only defines a manual mount at `/mnt/immich`. It does not install or start Immich, change PostgreSQL, or add an nginx endpoint. Keep trial files disposable and small. `pantry` still needs space for Jam's backups, and this trial is not an independent backup of its own media.
+The writable `immich-trial` subaccount on [`pantry`](pantry.md) is separate from `jam-restic`. The initial mount-only stage tested encrypted SMB, writing, renaming, and reading back a disposable file. The application pilot uses that same mount. Keep trial files disposable and small. `pantry` still needs space for Jam's backups, and it is not an independent backup of the trial media.
 
 ## Provision and activate
 
@@ -12,7 +12,7 @@ IMMICH_SMB_CREDENTIALS: |
   password=REPLACE_WITH_SUBACCOUNT_PASSWORD
 ```
 
-The key must exist before building the change. Use a checkout without unrelated changes for activation. The credentials file is root-only. The mount requires SMB 3.1.1 and `seal` for encryption. Do not remove `seal` to troubleshoot. The unit is not pulled in at boot.
+The key must exist before building the change. Use a checkout without unrelated changes for activation. The credentials file is root-only. The mount requires SMB 3.1.1 and `seal` for encryption. Do not remove `seal` to troubleshoot. It has no direct boot target but starts with Immich when the service is enabled.
 
 ## Verify the share before installing Immich
 
@@ -38,6 +38,16 @@ printf 'Jam encrypted SMB trial\n' | cmp - "$dir/renamed"
 TEST
 ```
 
-Stop the mount after the test with `sudo systemctl stop mnt-immich.mount`. If mounting fails, inspect `journalctl -u mnt-immich.mount -b` and check subaccount SMB and External reachability settings. Never share credentials in logs or chat.
+For the mount-only test, stop the mount afterward with `sudo systemctl stop mnt-immich.mount`. If mounting fails, inspect `journalctl -u mnt-immich.mount -b` and check subaccount SMB and External reachability settings. Never share credentials in logs or chat.
 
-The next stage must verify writes as the actual Immich service account and make the media mount a hard service dependency. Test a phone upload, video playback, and a storage interruption before adding family accounts. Do not use a live mount fallback that lets Immich write to Jam's root filesystem.
+## Private Immich pilot
+
+The native NixOS module enables VectorChord and pgvector in Jam's existing PostgreSQL installation. This changes the shared PostgreSQL service configuration and can restart it. Before deploying, take and verify a fresh PostgreSQL dump and a Restic snapshot that includes it, review the activation diff, and schedule a maintenance window. The Immich media share is not in the current Restic inputs. If the mount-only test is still mounted, stop `mnt-immich.mount` before switching so the pilot starts with the new Immich ownership options. Check PostgreSQL, Nextcloud, and Gramps Web afterward. Leave the existing public photo endpoint unchanged.
+
+Before switching, confirm the unmounted `/mnt/immich` directory is root-owned and mode `0000`. `DirectoryMode=0000` applies when systemd creates the mountpoint, but does not repair an existing directory. Immich stores media under `/mnt/immich/media` so the NixOS module's media-directory permissions cannot make the unmounted mountpoint writable.
+
+Immich listens on `127.0.0.1:2283`. Connect from your Mac with `ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:2283:127.0.0.1:2283 jam`, then open <http://127.0.0.1:2283>. Create the owner before adding any network-facing access. Machine learning is disabled and CPU capped during the pilot. Media, including generated media, goes to `/mnt/immich/media` on the share. PostgreSQL and Redis remain local.
+
+Verify startup with `systemctl is-active mnt-immich.mount immich-server.service` and check the journal. Immich requires the mount and probes write access as its service user before starting. Upload disposable media through the tunnel, verify that it lands on the share, and test video playback. With a test session open, stop `mnt-immich.mount` and confirm Immich stops. Check `stat -c '%U:%G %a' /mnt/immich` reports `root:root 0` and `sudo -u immich test ! -w /mnt/immich` succeeds. Then start `immich-server.service` again and verify it remounts the share and serves the test files. A deliberate unmount does not prove how an in-flight upload behaves when the network drops. Test that separately before relying on mobile backups.
+
+Do not put an interactive Authelia proxy gate in front of Immich's app API. For family access, use Immich's own authentication over HTTPS or configure Authelia as Immich's OpenID Connect provider. Test a real phone upload once a mobile-reachable pilot endpoint is in place.
