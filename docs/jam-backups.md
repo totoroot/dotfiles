@@ -25,7 +25,7 @@ Jam backs up over SFTP to [`pantry`](pantry.md), a Hetzner Storage Box separate 
 ## Recovery gaps (deferred)
 
 - **The Restic password is currently stored in Vaultwarden on jam.** An independent, verified recovery copy is deferred. Storing the password in SOPS for runtime use does not close this gap while SOPS depends on jam's age identity. Restic cannot reset a lost repository password.
-- The dedicated SFTP private key is on the Mac and installed as a root-only file on jam at `/var/lib/restic-jam/key`, alongside the pinned `known_hosts` file. Verify an independent way to regain Storage Box access, such as adding a fresh recovery key through the Hetzner Console. Keep console access and any required MFA recovery material independent of jam as well.
+- The dedicated SFTP private key is on the Mac and installed as a root-only file on jam at `/var/lib/restic-jam/key`. The port-23 host-key pin is declarative; the old `known_hosts` file alongside the private key is retained for port-22 rollback. Verify an independent way to regain Storage Box access, such as adding a fresh recovery key through the Hetzner Console. Keep console access and any required MFA recovery material independent of jam as well.
 - Jam's SOPS age identity is at `/var/lib/sops-nix/jam.txt`. No off-host recovery identity or copy has been confirmed. SOPS recovery changes are deferred. Do not put plaintext credentials in Git, the Nix store, or this runbook.
 
 ## Verify backups

@@ -1,5 +1,19 @@
 { config, lib, pkgs, ... }:
 
+let
+  storageBoxHost = "u725720.your-storagebox.de";
+  storageBoxUser = "u725720";
+  storageBoxKnownHosts = pkgs.writeText "pantry-known-hosts" ''
+    [${storageBoxHost}]:23 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIICf9svRenC/PLKIL9nk6K/pxQgoiFC41wTNvoIncOxs
+  '';
+  pantrySftp = pkgs.writeShellScript "restic-pantry-sftp" ''
+    exec ${lib.getExe' pkgs.openssh "ssh"} -F /dev/null -T -p 23 \
+      -i /var/lib/restic-jam/key \
+      -oIdentitiesOnly=yes -oBatchMode=yes -oStrictHostKeyChecking=yes \
+      -oUserKnownHostsFile=${storageBoxKnownHosts} -oGlobalKnownHostsFile=/dev/null \
+      -s ${storageBoxUser}@${storageBoxHost} sftp
+  '';
+in
 {
   services.postgresqlBackup = {
     enable = true;
@@ -8,7 +22,7 @@
   };
 
   services.restic.backups.pantry = {
-    repository = "sftp:u725720@u725720.your-storagebox.de:jam-restic";
+    repository = "sftp:${storageBoxUser}@${storageBoxHost}:jam-restic";
     passwordFile = config.sops.secrets.restic-pantry-password.path;
     paths = [
       "/var/backup/postgresql/all.sql.gz"
@@ -23,7 +37,7 @@
       map (name: "/var/lib/gramps-web-postgresql/${name}") [ "trees" "media" "secret" ]
     );
     extraOptions = [
-      ''"sftp.args=-p 22 -i /var/lib/restic-jam/key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/var/lib/restic-jam/known_hosts"''
+      "sftp.command=${pantrySftp}"
     ];
     timerConfig = {
       OnCalendar = "*-*-* 02:15:00 Europe/Vienna";
