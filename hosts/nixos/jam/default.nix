@@ -297,13 +297,15 @@ in
     ];
   };
 
-  # Private trial. The existing public photo proxy still points at Violet.
+  # Keep the pilot backend on loopback. The existing photo proxy stays on Violet.
   services.immich = {
     enable = true;
     host = "127.0.0.1";
     mediaLocation = "/mnt/immich/media";
     machine-learning.enable = false;
+    environment.IMMICH_ALLOW_SETUP = "false"; # Admin already created through the tunnel.
     settings.machineLearning.enabled = false;
+    settings.server.externalDomain = "https://photos.thym.it";
   };
 
   systemd.services.immich-server = {

@@ -176,6 +176,16 @@ in
     gatus = true;
   }
   {
+    name = "immich";
+    group = "services";
+    url = "https://photos.thym.it";
+    interval = minute;
+    conditions = [ "[STATUS] == 200" ];
+    blackbox = true;
+    certificate = true;
+    gatus = true;
+  }
+  {
     name = "vaultwarden";
     group = "services";
     url = "https://passwort.xn--berwachungsbehr-mtb1g.de/alive";
