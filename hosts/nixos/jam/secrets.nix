@@ -110,6 +110,18 @@ in
         group = "authelia";
         mode = "0400";
       };
+      lldap-admin-password = mkSecret {
+        key = "LLDAP_ADMIN_PASSWORD";
+        path = "/var/secrets/lldap/admin-password";
+      };
+      lldap-key-seed-env = mkSecret {
+        key = "LLDAP_KEY_SEED_ENV";
+        path = "/var/secrets/lldap/key-seed.env";
+      };
+      lldap-jwt-secret = mkSecret {
+        key = "LLDAP_JWT_SECRET";
+        path = "/var/secrets/lldap/jwt-secret";
+      };
       authelia-jwt-secret = mkSecret {
         key = "AUTHELIA_JWT_SECRET";
         path = "/var/secrets/authelia/jwt_secret";

@@ -15,6 +15,7 @@ in
     ./backups.nix
     (import ./nginx.nix { inherit domain autheliaHost thymITAutheliaHost; })
     ./atuin.nix
+    ./lldap.nix
     ./mail-queue-metrics.nix
     ./secrets.nix
   ];
