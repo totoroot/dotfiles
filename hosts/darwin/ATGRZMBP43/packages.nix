@@ -24,6 +24,7 @@ in
   };
 
   home.packages = with pkgs; [
+    bitwarden-desktop
     # Migrated from Homebrew on this host
     datadog-pup
     gnu-getopt

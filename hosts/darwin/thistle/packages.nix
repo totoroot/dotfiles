@@ -15,6 +15,7 @@ in
   };
 
   home.packages = with pkgs; [
+    bitwarden-desktop
     black
     cheat
     curl
