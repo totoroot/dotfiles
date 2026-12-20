@@ -103,13 +103,6 @@ in
         path = "/var/secrets/forgejo-runner-codeberg.token";
         mode = "0440";
       };
-      authelia-users-database = mkSecret {
-        key = "AUTHELIA_USERS_DATABASE";
-        path = "/var/secrets/authelia/users_database.yml";
-        owner = "authelia";
-        group = "authelia";
-        mode = "0400";
-      };
       authelia-jwt-secret = mkSecret {
         key = "AUTHELIA_JWT_SECRET";
         path = "/var/secrets/authelia/jwt_secret";

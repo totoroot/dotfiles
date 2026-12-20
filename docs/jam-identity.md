@@ -8,7 +8,7 @@ Revisit Kanidm only for a broader identity redesign. A future pilot should verif
 
 ## Stage 1: Writable user database and SMTP
 
-Authelia seeds `/var/lib/authelia-main/users_database.yml` from the existing SOPS-managed `AUTHELIA_USERS_DATABASE` on its first start if the destination does not exist. The seed is not the live source of truth after that. Subsequent restarts, rebuilds, and edits to SOPS do not overwrite the live file. The file is owned by `authelia` with mode `0600`. The existing PostgreSQL database still holds Authelia's other persistent state, not its users. The daily Restic job now includes the live users file alongside the PostgreSQL cluster dump.
+Authelia reads `/var/lib/authelia-main/users_database.yml` as its live writable user database. It is not managed by SOPS or Nix. The file is owned by `authelia` with mode `0600`, and the daily Restic job includes it alongside the PostgreSQL cluster dump. PostgreSQL holds Authelia's other persistent state, not its users. The file must exist before Authelia starts; restore it from a verified Restic snapshot before recovery if it is lost.
 
 The notifier submits mail to Jam's own Postfix at `127.0.0.1:25` as `Authelia <admin@thym.it>`. Only that loopback hop is unauthenticated and unencrypted. No new SMTP credentials or public listener are needed.
 
@@ -16,7 +16,7 @@ The notifier submits mail to Jam's own Postfix at `127.0.0.1:25` as `Authelia <a
 2. After switching, confirm `authelia-main.service` is active, `lldap.service` is stopped or absent, and the users file has owner `authelia` and mode `0600`. Check existing login before testing reset.
 3. Test resetting a non-admin account with a mailbox you control. Confirm the email arrives, the new password works, the old one fails, and the reset survives a service restart. Then verify the next Restic snapshot includes the live users file and test restoring it into a private scratch location. Keep existing Authelia SOPS keys available for recovery, including its storage encryption key.
 
-For user administration, back up the live file before editing it. Edit it on Jam, not in the repo. Use Authelia's CLI to generate password hashes when needed and reload by restarting Authelia after a manual edit. Don't overlap manual edits with password resets. Never send or commit the file or plaintext passwords. If rolling back to an older generation that uses SOPS directly, preserve the writable file first. The older generation will use the old account data and will not reflect resets or edits made since migration.
+For user administration, back up the live file before editing it. Edit it on Jam, not in the repo. Use Authelia's CLI to generate password hashes when needed and reload by restarting Authelia after a manual edit. Don't overlap manual edits with password resets. Never send or commit the file or plaintext passwords. Rollbacks must preserve the writable file. A fresh host must restore it from a verified Restic snapshot before starting Authelia.
 
 ## Stage 2: Group policy before onboarding
 
