@@ -30,9 +30,9 @@ in
         key = "IMMICH_SMB_CREDENTIALS";
         path = "/var/secrets/immich-smb.credentials";
       };
-      immich-face-schedule-api-key = mkSecret {
-        key = "IMMICH_FACE_SCHEDULE_API_KEY";
-        path = "/var/secrets/immich-face-schedule.api-key";
+      immich-ml-schedule-api-key = mkSecret {
+        key = "IMMICH_ML_SCHEDULE_API_KEY";
+        path = "/var/secrets/immich-ml-schedule.api-key";
       };
       gramps-web-postgresql-env = lib.mkIf config.modules.services.gramps-web.postgresql.enable ((mkSecret {
         key = "GRAMPS_WEB_POSTGRESQL_ENV";

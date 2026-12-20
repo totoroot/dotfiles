@@ -313,10 +313,11 @@ in
         enabled = true;
         facialRecognition.enabled = true;
         clip.enabled = false;
-        ocr.enabled = false;
-        duplicateDetection.enabled = false;
+        ocr.enabled = true;
+        duplicateDetection.enabled = true;
       };
       job.faceDetection.concurrency = 1;
+      job.ocr.concurrency = 1;
     };
   };
 
@@ -330,13 +331,15 @@ in
   };
 
   systemd.timers.immich-face-schedule = {
-    description = "Run Immich face processing overnight";
+    description = "Run scheduled Immich machine-learning jobs";
     wantedBy = [ "timers.target" ];
     timerConfig = {
       OnCalendar = [
         "*-*-* 02:30:00 Europe/Vienna"
         "*-*-* 03:00:00 Europe/Vienna" # Catch spring DST when 02:30 does not occur.
-        "*-*-* 05:29:00 Europe/Vienna" # Leave time to drain before 05:30.
+        "*-*-* 05:30:00 Europe/Vienna" # End daily face processing.
+        "Sun *-*-* 04:30:00 Europe/Vienna" # Start weekly OCR and duplicate detection.
+        "*-*-* 06:30:00 Europe/Vienna" # End Sunday weekly processing.
       ];
       OnActiveSec = "10s"; # Reconcile the current window after startup or activation.
       Persistent = true;
@@ -345,69 +348,109 @@ in
   };
 
   systemd.services.immich-face-schedule = {
-    description = "Reconcile the Immich face processing window";
+    description = "Reconcile scheduled Immich machine-learning windows";
     after = [ "immich-server.service" "sops-install-secrets.service" ];
     requires = [ "sops-install-secrets.service" ];
-    path = [ pkgs.coreutils pkgs.curl pkgs.jq config.systemd.package ];
+    path = [ pkgs.coreutils pkgs.curl config.systemd.package ];
     serviceConfig = {
       Type = "oneshot";
-      LoadCredential = "api-key:${config.sops.secrets.immich-face-schedule-api-key.path}";
+      StateDirectory = "immich-ml-schedule";
+      StateDirectoryMode = "0700";
+      LoadCredential = "api-key:${config.sops.secrets.immich-ml-schedule-api-key.path}";
       Restart = "on-failure";
       RestartSec = "30s";
     };
     script = ''
       worker=immich-machine-learning.service
-      queues=(faceDetection facialRecognition)
+      face_queues=(faceDetection facialRecognition)
+      weekly_queues=(ocr duplicateDetection)
+      queues=("''${face_queues[@]}" "''${weekly_queues[@]}")
       key=$(<"$CREDENTIALS_DIRECTORY/api-key")
+      api() {
+        printf 'x-api-key: %s\n' "$key" | curl --disable --fail --silent --show-error \
+          --noproxy '*' --max-time 4 --header @- "$@"
+      }
       queue() {
         local name=$1
         shift
-        printf 'x-api-key: %s\n' "$key" | curl --disable --fail --silent --show-error \
-          --noproxy '*' --max-time 4 --header @- "$@" \
-          http://127.0.0.1:${toString config.services.immich.port}/api/queues/"$name"
+        api "$@" "http://127.0.0.1:${toString config.services.immich.port}/api/queues/$name"
       }
       set_paused() {
-        local failed=0 name
-        for name in "''${queues[@]}"; do
+        local paused=$1 failed=0 name
+        shift
+        for name in "$@"; do
           queue "$name" -X PUT -H 'Content-Type: application/json' \
-            --data "{\"isPaused\":$1}" >/dev/null || failed=1
+            --data "{\"isPaused\":$paused}" >/dev/null || failed=1
         done
         return "$failed"
+      }
+      queue_weekly_scan() {
+        local week name marker
+        week=$(TZ=${pkgs.tzdata}/share/zoneinfo/Europe/Vienna date +%G-W%V)
+        for name in "''${weekly_queues[@]}"; do
+          marker="$STATE_DIRECTORY/$week-$name"
+          if [[ ! -e $marker ]]; then
+            api -X PUT -H 'Content-Type: application/json' \
+              --data '{"command":"start","force":false}' \
+              "http://127.0.0.1:${toString config.services.immich.port}/api/jobs/$name" \
+              >/dev/null || return 1
+            touch "$marker"
+          fi
+        done
       }
       stop_worker() {
         systemctl --no-block stop "$worker"
       }
 
       hour_minute=$(TZ=${pkgs.tzdata}/share/zoneinfo/Europe/Vienna date +%H%M)
-      if (( 10#$hour_minute >= 230 && 10#$hour_minute < 529 )); then
+      weekday=$(TZ=${pkgs.tzdata}/share/zoneinfo/Europe/Vienna date +%u)
+      face_window=false
+      weekly_window=false
+      if (( 10#$hour_minute >= 230 && 10#$hour_minute < 530 )); then
+        face_window=true
+      fi
+      if [[ $weekday == 7 ]] && (( 10#$hour_minute >= 430 && 10#$hour_minute < 630 )); then
+        weekly_window=true
+      fi
+
+      if [[ $face_window == true || $weekly_window == true ]]; then
         systemctl --no-block start "$worker"
         for _ in {1..20}; do
           if curl --disable -fs --noproxy '*' --max-time 1 http://127.0.0.1:3003/ping >/dev/null; then
-            if set_paused false; then exit 0; fi
+            if [[ $weekly_window == true ]] && ! queue_weekly_scan; then
+              set_paused true "''${queues[@]}" || true
+              stop_worker
+              echo "Could not enqueue weekly Immich ML jobs" >&2
+              exit 1
+            fi
+            failed=0
+            if [[ $face_window == true ]]; then
+              set_paused false "''${face_queues[@]}" || failed=1
+            else
+              set_paused true "''${face_queues[@]}" || failed=1
+            fi
+            if [[ $weekly_window == true ]]; then
+              set_paused false "''${weekly_queues[@]}" || failed=1
+            else
+              set_paused true "''${weekly_queues[@]}" || failed=1
+            fi
+            if (( failed == 0 )); then exit 0; fi
             break
           fi
           sleep 1
         done
-        set_paused true || true
+        set_paused true "''${queues[@]}" || true
         stop_worker
-        echo "Could not start Immich face processing" >&2
+        echo "Could not reconcile Immich processing queues" >&2
         exit 1
       fi
 
-      trap stop_worker EXIT
-      set_paused true
-      # Give jobs already in progress a short grace period. Queued work stays paused.
-      deadline=$((SECONDS + 35))
-      while (( SECONDS < deadline )); do
-        active=0
-        for name in "''${queues[@]}"; do
-          count=$(queue "$name" | jq -er '.statistics.active | numbers')
-          active=$((active + count))
-        done
-        if (( active == 0 )); then exit 0; fi
-        sleep 2
-      done
-      echo "Stopping the worker with face jobs still active after the grace period" >&2
+      if ! set_paused true "''${queues[@]}"; then
+        stop_worker
+        echo "Could not pause Immich ML queues" >&2
+        exit 1
+      fi
+      stop_worker
     '';
   };
 
