@@ -302,10 +302,113 @@ in
     enable = true;
     host = "127.0.0.1";
     mediaLocation = "/mnt/immich/media";
-    machine-learning.enable = false;
+    machine-learning = {
+      enable = true;
+      host = "127.0.0.1";
+    };
     environment.IMMICH_ALLOW_SETUP = "false"; # Admin already created through the tunnel.
-    settings.machineLearning.enabled = false;
-    settings.server.externalDomain = "https://photos.thym.it";
+    settings = {
+      server.externalDomain = "https://photos.thym.it";
+      machineLearning = {
+        enabled = true;
+        facialRecognition.enabled = true;
+        clip.enabled = false;
+        ocr.enabled = false;
+        duplicateDetection.enabled = false;
+      };
+      job.faceDetection.concurrency = 1;
+    };
+  };
+
+  # Only the schedule starts the worker. The API and uploads stay online.
+  systemd.services.immich-machine-learning = {
+    wantedBy = lib.mkForce [ ];
+    serviceConfig = {
+      CPUQuota = "100%";
+      Nice = 15;
+    };
+  };
+
+  systemd.timers.immich-face-schedule = {
+    description = "Run Immich face processing overnight";
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = [
+        "*-*-* 02:30:00 Europe/Vienna"
+        "*-*-* 03:00:00 Europe/Vienna" # Catch spring DST when 02:30 does not occur.
+        "*-*-* 05:29:00 Europe/Vienna" # Leave time to drain before 05:30.
+      ];
+      OnActiveSec = "10s"; # Reconcile the current window after startup or activation.
+      Persistent = true;
+      AccuracySec = "1s";
+    };
+  };
+
+  systemd.services.immich-face-schedule = {
+    description = "Reconcile the Immich face processing window";
+    after = [ "immich-server.service" "sops-install-secrets.service" ];
+    requires = [ "sops-install-secrets.service" ];
+    path = [ pkgs.coreutils pkgs.curl pkgs.jq config.systemd.package ];
+    serviceConfig = {
+      Type = "oneshot";
+      LoadCredential = "api-key:${config.sops.secrets.immich-face-schedule-api-key.path}";
+      Restart = "on-failure";
+      RestartSec = "30s";
+    };
+    script = ''
+      worker=immich-machine-learning.service
+      queues=(faceDetection facialRecognition)
+      key=$(<"$CREDENTIALS_DIRECTORY/api-key")
+      queue() {
+        local name=$1
+        shift
+        printf 'x-api-key: %s\n' "$key" | curl --disable --fail --silent --show-error \
+          --noproxy '*' --max-time 4 --header @- "$@" \
+          http://127.0.0.1:${toString config.services.immich.port}/api/queues/"$name"
+      }
+      set_paused() {
+        local failed=0 name
+        for name in "''${queues[@]}"; do
+          queue "$name" -X PUT -H 'Content-Type: application/json' \
+            --data "{\"isPaused\":$1}" >/dev/null || failed=1
+        done
+        return "$failed"
+      }
+      stop_worker() {
+        systemctl --no-block stop "$worker"
+      }
+
+      hour_minute=$(TZ=${pkgs.tzdata}/share/zoneinfo/Europe/Vienna date +%H%M)
+      if (( 10#$hour_minute >= 230 && 10#$hour_minute < 529 )); then
+        systemctl --no-block start "$worker"
+        for _ in {1..20}; do
+          if curl --disable -fs --noproxy '*' --max-time 1 http://127.0.0.1:3003/ping >/dev/null; then
+            if set_paused false; then exit 0; fi
+            break
+          fi
+          sleep 1
+        done
+        set_paused true || true
+        stop_worker
+        echo "Could not start Immich face processing" >&2
+        exit 1
+      fi
+
+      trap stop_worker EXIT
+      set_paused true
+      # Give jobs already in progress a short grace period. Queued work stays paused.
+      deadline=$((SECONDS + 35))
+      while (( SECONDS < deadline )); do
+        active=0
+        for name in "''${queues[@]}"; do
+          count=$(queue "$name" | jq -er '.statistics.active | numbers')
+          active=$((active + count))
+        done
+        if (( active == 0 )); then exit 0; fi
+        sleep 2
+      done
+      echo "Stopping the worker with face jobs still active after the grace period" >&2
+    '';
   };
 
   systemd.services.immich-server = {

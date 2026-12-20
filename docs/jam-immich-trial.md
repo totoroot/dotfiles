@@ -46,8 +46,31 @@ The native NixOS module enables VectorChord and pgvector in Jam's existing Postg
 
 Before switching, confirm the unmounted `/mnt/immich` directory is root-owned and mode `0000`. `DirectoryMode=0000` applies when systemd creates the mountpoint, but does not repair an existing directory. Immich stores media under `/mnt/immich/media` so the NixOS module's media-directory permissions cannot make the unmounted mountpoint writable.
 
-Immich listens on `127.0.0.1:2283`. After activation, the `photos.thym.it` Nginx virtual host will terminate TLS and proxy to the loopback listener. DNS already points this hostname at Jam. The Immich UI and API use Immich authentication directly, without an Authelia forward-auth gate. First-admin signup is disabled because the pilot owner was created through the SSH tunnel. For a fresh database, enable setup only while the public proxy is disabled. Nginx allows 50 GB uploads, disables request buffering, and uses 600-second proxy timeouts. Machine learning is disabled and CPU capped during the pilot. Media, including generated media, goes to `/mnt/immich/media` on the share. PostgreSQL and Redis remain local.
+Immich listens on `127.0.0.1:2283`. After activation, the `photos.thym.it` Nginx virtual host will terminate TLS and proxy to the loopback listener. DNS already points this hostname at Jam. The Immich UI and API use Immich authentication directly, without an Authelia forward-auth gate. First-admin signup is disabled because the pilot owner was created through the SSH tunnel. For a fresh database, enable setup only while the public proxy is disabled. Nginx allows 50 GB uploads, disables request buffering, and uses 600-second proxy timeouts. The Immich server is CPU capped during the pilot. Media, including generated media, goes to `/mnt/immich/media` on the share. PostgreSQL and Redis remain local.
 
 Verify startup with `systemctl is-active mnt-immich.mount immich-server.service` and check the journal. Immich requires the mount and probes write access as its service user before starting. Upload disposable media through the tunnel, verify that it lands on the share, and test video playback. With a test session open, stop `mnt-immich.mount` and confirm Immich stops. Check `stat -c '%U:%G %a' /mnt/immich` reports `root:root 0` and `sudo -u immich test ! -w /mnt/immich` succeeds. Then start `immich-server.service` again and verify it remounts the share and serves the test files. A deliberate unmount does not prove how an in-flight upload behaves when the network drops. Test that separately before relying on mobile backups.
 
 Do not put an interactive Authelia proxy gate in front of Immich's app API. For family access, use Immich's own authentication over HTTPS or configure Authelia as Immich's OpenID Connect provider. Test a real phone upload once a mobile-reachable pilot endpoint is in place.
+
+## Local machine learning pilot
+
+Immich sends image previews and search text to its machine-learning worker on `127.0.0.1:3003`. Nginx does not proxy to that port. The worker runs inference on Jam's CPU, not a cloud API. It may download model weights from Hugging Face when first used and caches them under `/var/cache/immich`. That download does not send library photos to the model host. Face groups and embeddings are application data in PostgreSQL, so protect database backups accordingly.
+
+Face detection and grouping use Immich's default model. Smart Search, OCR and duplicate detection are off. The worker is capped at one CPU core of time, and face detection runs one job at a time. This does not cap worker memory. Monitor memory and responsiveness before running jobs over a large library.
+
+The schedule opens at 02:30 Europe/Vienna, even if the Restic job is still running. At 05:29 it pauses face detection and recognition, gives active jobs up to 35 seconds to drain, and stops the worker. New uploads wait in the queues until the next window. Browsing, uploads and playback remain online. If an active job cannot finish before shutdown, check the queue for failures and retry missing items if needed. On the spring DST transition, when 02:30 does not occur, the window opens at 03:00.
+
+Before building for deployment, create a dedicated API key under the pilot admin account with only `queue.read` and `queue.update` permissions. Save it in Vaultwarden and add it as `IMMICH_FACE_SCHEDULE_API_KEY` in Jam's existing `secrets/jam.yaml` following the [secret provisioning runbook](secret-provisioning.md). The scheduler reads it as a systemd credential and calls the API over loopback. Schedule the first activation during the overnight window so the queues do not briefly run before the first daytime pause.
+
+After reviewing the dry activation and deploying, check the timer and its journal. During the night window, check that the worker listens only on loopback:
+
+```sh
+systemctl list-timers immich-face-schedule.timer
+sudo journalctl -u immich-face-schedule.service -b -n 50 --no-pager
+systemctl is-active immich-machine-learning.service immich-server.service
+sudo ss -ltnp 'sport = :3003'
+curl -fsS http://127.0.0.1:3003/ping
+sudo journalctl -u immich-machine-learning.service -b -n 50 --no-pager
+```
+
+Upload a few disposable test images of the same consenting person during the day. Confirm the face queues are paused and the worker is inactive. After the night window opens, confirm the queues drain and the faces are grouped. Use `systemd-cgtop` while jobs run. The first job may be slower because of model downloads. After 05:30, verify the worker is inactive again and uploads and playback still work. Avoid a full reprocess until resource use is known and the media backup is restore-tested.
