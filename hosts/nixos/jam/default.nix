@@ -12,6 +12,7 @@ in
   imports = [
     ./gatus-sso.nix
     ./grafana-oidc.nix
+    ./gramps-web-sso.nix
     ./hardware-configuration.nix
     ./mounts.nix
     ./backups.nix

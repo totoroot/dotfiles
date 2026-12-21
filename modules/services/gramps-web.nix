@@ -30,7 +30,7 @@ let
     image = "ghcr.io/gramps-project/grampsweb:26.11.3@sha256:bf672745c0428ec37f398f51a89e07a0dabe4f2abc1038fd0952e358ae0228a3";
     environment = {
       GRAMPSWEB_TREE = "Gramps Web";
-      GRAMPSWEB_BASE_URL = "http://localhost:${toString cfg.port}";
+      GRAMPSWEB_BASE_URL = cfg.baseUrl;
       GRAMPSWEB_CELERY_CONFIG__broker_url = "${broker}/0";
       GRAMPSWEB_CELERY_CONFIG__result_backend = "${broker}/0";
       GRAMPSWEB_RATELIMIT_STORAGE_URI = "${broker}/1";
@@ -59,6 +59,11 @@ in
       type = lib.types.port;
       default = 5085;
       description = "Loopback port for the Gramps Web UI and API.";
+    };
+    baseUrl = lib.mkOption {
+      type = lib.types.str;
+      default = "http://localhost:${toString cfg.port}";
+      description = "The external URL Gramps Web uses in links and OIDC callbacks.";
     };
     postgresql = {
       enable = lib.mkEnableOption "SharedPostgreSQL with a separate Gramps Web state directory";
