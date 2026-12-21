@@ -10,6 +10,7 @@ let
 in
 {
   imports = [
+    ./gatus-sso.nix
     ./grafana-oidc.nix
     ./hardware-configuration.nix
     ./mounts.nix
