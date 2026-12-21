@@ -18,6 +18,8 @@ in
         client_secret = "{{ secret \"${config.sops.secrets.authelia-oidc-immich-client-secret-hash.path}\" }}";
         public = false;
         authorization_policy = "two_factor";
+        consent_mode = "pre-configured";
+        pre_configured_consent_duration = "365 days";
         require_pkce = true;
         pkce_challenge_method = "S256";
         redirect_uris = [
