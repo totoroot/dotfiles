@@ -1,13 +1,13 @@
 { config, lib, ... }:
 
 {
-  options.jam.sso.gatusGroupPolicy = lib.mkEnableOption "restrict the Gatus vhost to the Authelia gatus-users group";
+  options.jam.sso.gatusGroupPolicy = lib.mkEnableOption "restrict the Gatus vhost to the Authelia admins group";
 
   config = lib.mkIf config.jam.sso.gatusGroupPolicy {
     services.authelia.instances.main.settings.access_control.rules = lib.mkBefore [
       {
         domain = config.modules.services.gatus.hostName;
-        subject = "group:gatus-users";
+        subject = "group:admins";
         policy = "two_factor";
       }
       {

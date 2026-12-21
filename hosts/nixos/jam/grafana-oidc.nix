@@ -4,7 +4,7 @@ let
   cfg = config.jam.sso.grafana;
   host = config.services.grafana.settings.server.domain;
   issuer = "https://login.thym.it";
-  group = "grafana-users";
+  group = "admins";
   scopes = [ "openid" "profile" "email" "groups" ];
   secret = config.sops.secrets.grafana-oidc-client-secret.path;
   digest = config.sops.secrets.authelia-oidc-grafana-client-secret-hash.path;

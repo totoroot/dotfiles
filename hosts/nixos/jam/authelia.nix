@@ -6,7 +6,7 @@ let
 in
 {
   imports = [
-    { options.jam.sso.immichGroupPolicy = lib.mkEnableOption "restrict Immich OIDC to the Authelia immich-users group"; }
+    { options.jam.sso.immichGroupPolicy = lib.mkEnableOption "restrict Immich OIDC to the Authelia family group"; }
   ];
 
   modules.services.authelia.usersDatabaseFile = usersFile;
@@ -18,7 +18,7 @@ in
     };
     settings.identity_providers.oidc.authorization_policies.immich = lib.mkIf restrictImmich {
       default_policy = "deny";
-      rules = [ { policy = "two_factor"; subject = "group:immich-users"; } ];
+      rules = [ { policy = "two_factor"; subject = "group:family"; } ];
     };
     settings.identity_providers.oidc.clients = [
       {
