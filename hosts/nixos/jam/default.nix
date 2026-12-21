@@ -5,7 +5,7 @@ let
   gatusEndpoints = lib.filter (t: t.gatus or false) monitoringTargets;
   blackboxTargets = map (t: t.url) (lib.filter (t: t.blackbox or false) monitoringTargets);
   certificateAlertTargets = map (t: t.url) (lib.filter (t: t.certificate or false) monitoringTargets);
-  autheliaHost = "zugangs.${domain}";
+  autheliaHost = "login.thym.it";
   thymITAutheliaHost = "login.thym.it";
 in
 {
@@ -60,11 +60,12 @@ in
       authelia = {
         enable = true;
         hostName = autheliaHost;
+        cookieDomain = "thym.it";
         legacyHostNames = [ "auth.${domain}" ];
         additionalPortals = [
           {
-            hostName = thymITAutheliaHost;
-            cookieDomain = "thym.it";
+            hostName = "zugangs.${domain}";
+            cookieDomain = domain;
           }
         ];
       };
