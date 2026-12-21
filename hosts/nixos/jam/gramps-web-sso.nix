@@ -2,7 +2,7 @@
 
 let
   cfg = config.jam.sso.grampsWeb;
-  host = "gramps.thym.it";
+  host = "ahnen.xn--berwachungsbehr-mtb1g.de";
   issuer = "https://login.thym.it";
   group = "family";
   scopes = [ "openid" "profile" "email" ];
