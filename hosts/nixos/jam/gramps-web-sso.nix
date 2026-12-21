@@ -17,22 +17,7 @@ let
       error_page 401 =302 $gramps_login;
     '';
   };
-in
-{
-  options.jam.sso.grampsWeb.enable = lib.mkEnableOption "Jam Gramps Web HTTPS and Authelia login for family";
-
-  config = lib.mkIf cfg.enable {
-    assertions = [
-      {
-        assertion = config.modules.services.gramps-web.enable
-          && config.services.authelia.instances.main.enable
-          && config.services.nginx.enable;
-        message = "Jam Gramps Web SSO requires Gramps Web, Authelia and Nginx.";
-      }
-    ];
-
-    modules.services.gramps-web.baseUrl = "https://${host}";
-
+  oidcConfig = lib.mkIf cfg.oidc.enable {
     virtualisation.oci-containers.containers.gramps-web = {
       environment = {
         GRAMPSWEB_OIDC_ENABLED = "true";
@@ -50,61 +35,82 @@ in
       after = [ "sops-install-secrets.service" ];
     };
 
-    services.authelia.instances.main.settings = {
-      access_control.rules = lib.mkBefore [
+    services.authelia.instances.main.settings.identity_providers.oidc = {
+      authorization_policies.gramps = {
+        default_policy = "deny";
+        rules = [ { policy = "two_factor"; subject = "group:${group}"; } ];
+      };
+      clients = [
+        {
+          client_id = "gramps";
+          client_name = "Gramps Web";
+          client_secret = "{{ secret \"${digest}\" }}";
+          public = false;
+          authorization_policy = "gramps";
+          require_pkce = true;
+          pkce_challenge_method = "S256";
+          # Gramps Web API 3.26 uses the provider in the path, not the query.
+          redirect_uris = [ "https://${host}/api/oidc/callback/custom" ];
+          inherit scopes;
+          response_types = [ "code" ];
+          grant_types = [ "authorization_code" ];
+          token_endpoint_auth_method = "client_secret_basic";
+          consent_mode = "pre-configured";
+          pre_configured_consent_duration = "365 days";
+        }
+      ];
+    };
+  };
+in
+{
+  options.jam.sso.grampsWeb = {
+    enable = lib.mkEnableOption "Jam Gramps Web HTTPS route protected by Authelia";
+    oidc.enable = lib.mkEnableOption "Gramps Web native OIDC login through Authelia";
+  };
+
+  config = lib.mkIf cfg.enable (lib.mkMerge [
+    {
+      assertions = [
+        {
+          assertion = config.modules.services.gramps-web.enable
+            && config.services.authelia.instances.main.enable
+            && config.services.nginx.enable;
+          message = "Jam Gramps Web SSO requires Gramps Web, Authelia and Nginx.";
+        }
+      ];
+
+      modules.services.gramps-web.baseUrl = "https://${host}";
+
+      services.authelia.instances.main.settings.access_control.rules = lib.mkBefore [
         { domain = host; policy = "two_factor"; subject = "group:${group}"; }
         { domain = host; policy = "deny"; }
       ];
-      identity_providers.oidc = {
-        authorization_policies.gramps = {
-          default_policy = "deny";
-          rules = [ { policy = "two_factor"; subject = "group:${group}"; } ];
-        };
-        clients = [
-          {
-            client_id = "gramps";
-            client_name = "Gramps Web";
-            client_secret = "{{ secret \"${digest}\" }}";
-            public = false;
-            authorization_policy = "gramps";
-            require_pkce = true;
-            pkce_challenge_method = "S256";
-            # Gramps Web API 3.26 uses the provider in the path, not the query.
-            redirect_uris = [ "https://${host}/api/oidc/callback/custom" ];
-            inherit scopes;
-            response_types = [ "code" ];
-            grant_types = [ "authorization_code" ];
-            token_endpoint_auth_method = "client_secret_basic";
-            consent_mode = "pre-configured";
-            pre_configured_consent_duration = "365 days";
-          }
-        ];
-      };
-    };
 
-    services.nginx.virtualHosts.${host} = {
-      enableACME = true;
-      forceSSL = true;
-      extraConfig = "client_max_body_size 100m;";
-      locations = {
-        "/" = protectedProxy;
-        "^~ /api/oidc/" = protectedProxy // {
-          # Don't put callback codes or account-link tickets in access logs.
-          extraConfig = protectedProxy.extraConfig + "access_log off;";
+      services.nginx.virtualHosts.${host} = {
+        enableACME = true;
+        forceSSL = true;
+        extraConfig = "client_max_body_size 100m;";
+        locations = {
+          "/" = protectedProxy;
+          "^~ /api/oidc/" = protectedProxy // {
+            # Don't put callback codes or account-link tickets in access logs.
+            extraConfig = protectedProxy.extraConfig + "access_log off;";
+          };
+          "= /_authelia".extraConfig = ''
+            internal;
+            proxy_pass http://127.0.0.1:${toString config.modules.services.authelia.port}/api/authz/auth-request;
+            proxy_set_header X-Original-URL $scheme://${host}$request_uri;
+            proxy_set_header X-Original-Method $request_method;
+            proxy_set_header X-Forwarded-For $remote_addr;
+            proxy_set_header Content-Length "";
+            proxy_pass_request_body off;
+            # Use the portal cookie at the gate. Gramps still gets its own API token.
+            proxy_set_header Authorization "";
+            proxy_set_header Proxy-Authorization "";
+          '';
         };
-        "= /_authelia".extraConfig = ''
-          internal;
-          proxy_pass http://127.0.0.1:${toString config.modules.services.authelia.port}/api/authz/auth-request;
-          proxy_set_header X-Original-URL $scheme://${host}$request_uri;
-          proxy_set_header X-Original-Method $request_method;
-          proxy_set_header X-Forwarded-For $remote_addr;
-          proxy_set_header Content-Length "";
-          proxy_pass_request_body off;
-          # Use the portal cookie at the gate. Gramps still gets its own API token.
-          proxy_set_header Authorization "";
-          proxy_set_header Proxy-Authorization "";
-        '';
       };
-    };
-  };
+    }
+    oidcConfig
+  ]);
 }

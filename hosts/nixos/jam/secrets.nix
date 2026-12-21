@@ -40,13 +40,13 @@ in
       }) // {
         restartUnits = [ "podman-gramps-web.service" "podman-gramps-web-worker.service" ];
       });
-      gramps-web-oidc-env = lib.mkIf config.jam.sso.grampsWeb.enable ((mkSecret {
+      gramps-web-oidc-env = lib.mkIf config.jam.sso.grampsWeb.oidc.enable ((mkSecret {
         key = "GRAMPS_WEB_OIDC_ENV";
         path = "/var/secrets/gramps-web-oidc.env";
       }) // {
         restartUnits = [ "podman-gramps-web.service" ];
       });
-      authelia-oidc-gramps-web-client-secret-hash = lib.mkIf config.jam.sso.grampsWeb.enable ((mkSecret {
+      authelia-oidc-gramps-web-client-secret-hash = lib.mkIf config.jam.sso.grampsWeb.oidc.enable ((mkSecret {
         key = "AUTHELIA_OIDC_GRAMPS_WEB_CLIENT_SECRET_HASH";
         path = "/var/secrets/authelia/gramps_web_client_secret_hash";
         owner = "authelia";

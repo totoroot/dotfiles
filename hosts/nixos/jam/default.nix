@@ -9,6 +9,8 @@ let
   thymITAutheliaHost = "login.thym.it";
 in
 {
+  jam.sso.grampsWeb.enable = true;
+
   imports = [
     ./gatus-sso.nix
     ./grafana-oidc.nix
