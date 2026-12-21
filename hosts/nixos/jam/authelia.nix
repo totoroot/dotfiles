@@ -17,7 +17,6 @@ in
         client_name = "Immich";
         client_secret = "{{ secret \"${config.sops.secrets.authelia-oidc-immich-client-secret-hash.path}\" }}";
         public = false;
-        application_type = "web";
         authorization_policy = "two_factor";
         require_pkce = true;
         pkce_challenge_method = "S256";
