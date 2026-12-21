@@ -317,6 +317,16 @@ in
         ocr.enabled = true;
         duplicateDetection.enabled = true;
       };
+      oauth = {
+        enabled = true;
+        issuerUrl = "https://login.thym.it";
+        clientId = "immich";
+        clientSecret._secret = config.sops.secrets.immich-oidc-client-secret.path;
+        scope = "openid profile email";
+        tokenEndpointAuthMethod = "client_secret_basic";
+        buttonText = "Login with Authelia";
+        autoRegister = false;
+      };
       job.faceDetection.concurrency = 1;
       job.ocr.concurrency = 1;
     };
@@ -457,7 +467,8 @@ in
 
   systemd.services.immich-server = {
     bindsTo = [ "mnt-immich.mount" ];
-    after = [ "mnt-immich.mount" ];
+    requires = [ "sops-install-secrets.service" ];
+    after = [ "mnt-immich.mount" "sops-install-secrets.service" ];
     unitConfig.ConditionPathIsMountPoint = "/mnt/immich";
     serviceConfig = {
       CPUQuota = "200%";

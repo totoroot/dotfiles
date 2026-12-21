@@ -124,6 +124,39 @@ in
         group = "authelia";
         mode = "0400";
       };
+      authelia-oidc-hmac-secret = (mkSecret {
+        key = "AUTHELIA_OIDC_HMAC_SECRET";
+        path = "/var/secrets/authelia/oidc_hmac_secret";
+        owner = "authelia";
+        group = "authelia";
+        mode = "0400";
+      }) // {
+        restartUnits = [ "authelia-main.service" ];
+      };
+      authelia-oidc-issuer-private-key = (mkSecret {
+        key = "AUTHELIA_OIDC_ISSUER_PRIVATE_KEY";
+        path = "/var/secrets/authelia/oidc_issuer_private_key";
+        owner = "authelia";
+        group = "authelia";
+        mode = "0400";
+      }) // {
+        restartUnits = [ "authelia-main.service" ];
+      };
+      authelia-oidc-immich-client-secret-hash = (mkSecret {
+        key = "AUTHELIA_OIDC_IMMICH_CLIENT_SECRET_HASH";
+        path = "/var/secrets/authelia/immich_client_secret_hash";
+        owner = "authelia";
+        group = "authelia";
+        mode = "0400";
+      }) // {
+        restartUnits = [ "authelia-main.service" ];
+      };
+      immich-oidc-client-secret = (mkSecret {
+        key = "IMMICH_OIDC_CLIENT_SECRET";
+        path = "/var/secrets/immich-oidc-client-secret";
+      }) // {
+        restartUnits = [ "immich-server.service" ];
+      };
       acme-netcup-customer-number = mkSecret {
         key = "ACME_NETCUP_CUSTOMER_NUMBER";
         path = "/var/secrets/acme/netcup-customer-number";
