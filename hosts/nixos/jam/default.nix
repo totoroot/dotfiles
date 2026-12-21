@@ -10,6 +10,7 @@ let
 in
 {
   imports = [
+    ./grafana-oidc.nix
     ./hardware-configuration.nix
     ./mounts.nix
     ./backups.nix

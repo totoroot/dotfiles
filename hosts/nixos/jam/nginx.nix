@@ -127,7 +127,7 @@ in
       "/authelia".extraConfig = autheliaLocationSnippet;
     };
 
-    "grafana.${domain}".locations = {
+    "grafana.${domain}".locations = lib.mkIf (!config.jam.sso.grafana.enable) {
       "/".extraConfig = autheliaAuthSnippet autheliaHost;
       "/authelia".extraConfig = autheliaLocationSnippet;
     };

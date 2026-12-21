@@ -157,6 +157,22 @@ in
       }) // {
         restartUnits = [ "immich-server.service" ];
       };
+      authelia-oidc-grafana-client-secret-hash = lib.mkIf config.jam.sso.grafana.enable ((mkSecret {
+        key = "AUTHELIA_OIDC_GRAFANA_CLIENT_SECRET_HASH";
+        path = "/var/secrets/authelia/grafana_client_secret_hash";
+        owner = "authelia";
+        group = "authelia";
+      }) // {
+        restartUnits = [ "authelia-main.service" ];
+      });
+      grafana-oidc-client-secret = lib.mkIf config.jam.sso.grafana.enable ((mkSecret {
+        key = "GRAFANA_OIDC_CLIENT_SECRET";
+        path = "/var/secrets/grafana-oidc-client-secret";
+        owner = "grafana";
+        group = "grafana";
+      }) // {
+        restartUnits = [ "grafana.service" ];
+      });
       acme-netcup-customer-number = mkSecret {
         key = "ACME_NETCUP_CUSTOMER_NUMBER";
         path = "/var/secrets/acme/netcup-customer-number";
