@@ -11,6 +11,7 @@ let
 in
 {
   jam.sso.grampsWeb.enable = true;
+  jam.sso.grampsWeb.oidc.enable = true;
   jam.sso.grafana.enable = true;
 
   imports = [
