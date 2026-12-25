@@ -38,7 +38,7 @@ let
     services.authelia.instances.main.settings.identity_providers.oidc = {
       authorization_policies.gramps = {
         default_policy = "deny";
-        rules = [ { policy = "two_factor"; subject = "group:${group}"; } ];
+        rules = [ { policy = "one_factor"; subject = "group:${group}"; } ];
       };
       clients = [
         {
@@ -82,7 +82,7 @@ in
       modules.services.gramps-web.baseUrl = "https://${host}";
 
       services.authelia.instances.main.settings.access_control.rules = lib.mkBefore [
-        { domain = host; policy = "two_factor"; subject = "group:${group}"; }
+        { domain = host; policy = "one_factor"; subject = "group:${group}"; }
         { domain = host; policy = "deny"; }
       ];
 
