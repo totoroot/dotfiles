@@ -102,6 +102,11 @@ in
             proxy_set_header X-Original-URL $scheme://${host}$request_uri;
             proxy_set_header X-Original-Method $request_method;
             proxy_set_header X-Forwarded-For $remote_addr;
+            proxy_set_header X-Forwarded-Host $host;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Forwarded-Server $hostname;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header Host $host;
             proxy_set_header Content-Length "";
             proxy_pass_request_body off;
             # Use the portal cookie at the gate. Gramps still gets its own API token.

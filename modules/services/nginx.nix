@@ -136,10 +136,7 @@ in
           forceSSL = true;
           root = "/var/www/geburtstags.${domain}";
           locations."^~ /mail-templates/" = {
-            extraConfig = ''
-              deny all;
-              return 404;
-            '';
+            extraConfig = "return 404;";
           };
         };
         "${config.modules.services.ntfy.hostName}" = {
@@ -319,6 +316,10 @@ in
               proxy_redirect http:// https://;
               proxy_http_version 1.1;
               proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+              proxy_set_header X-Forwarded-Host $host;
+              proxy_set_header X-Forwarded-Proto $scheme;
+              proxy_set_header X-Forwarded-Server $hostname;
+              proxy_set_header X-Real-IP $remote_addr;
               proxy_set_header Upgrade $http_upgrade;
               proxy_set_header Connection $connection_upgrade;
             '';
@@ -360,10 +361,7 @@ in
             root = "/var/www/grueneis-psychologie.at";
           };
           locations."^~ /mail-templates/" = {
-            extraConfig = ''
-              deny all;
-              return 404;
-            '';
+            extraConfig = "return 404;";
           };
           extraConfig = ''
             error_page 404 /de/404/;

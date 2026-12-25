@@ -2,6 +2,14 @@
 { config, lib, ... }:
 let
   autheliaBackend = "http://127.0.0.1:9091";
+  proxyHeaderDefaults = ''
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_set_header X-Forwarded-Server $hostname;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  '';
   autheliaAuthSnippet = host: ''
     auth_request /authelia;
     auth_request_set $user $upstream_http_remote_user;
@@ -12,6 +20,7 @@ let
     proxy_set_header Remote-Groups $groups;
     proxy_set_header Remote-Name $name;
     proxy_set_header Remote-Email $email;
+    ${proxyHeaderDefaults}
     error_page 401 =302 https://${host}/?rd=$scheme://$http_host$request_uri;
   '';
   autheliaLocationSnippet = ''
@@ -20,6 +29,11 @@ let
     proxy_set_header X-Original-URL $scheme://$http_host$request_uri;
     proxy_set_header X-Original-Method $request_method;
     proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Server $hostname;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header Host $host;
     proxy_set_header Content-Length "";
     proxy_pass_request_body off;
   '';
