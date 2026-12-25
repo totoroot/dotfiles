@@ -228,9 +228,8 @@ in
       "/authelia".extraConfig = autheliaLocationSnippet;
     };
 
+    # Plausible CE uses its own accounts and per-site permissions, without an Authelia gate.
     "besucherinnen.${domain}".locations = {
-      "/".extraConfig = autheliaAuthSnippet autheliaHost;
-      "/authelia".extraConfig = autheliaLocationSnippet;
       "/js/" = {
         proxyPass = "http://127.0.0.1:7129";
         proxyWebsockets = true;

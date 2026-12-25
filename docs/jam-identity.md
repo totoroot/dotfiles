@@ -38,7 +38,7 @@ Jam currently defaults to `one_factor`. Do not add real family or client account
 | --- | --- |
 | `photos.thym.it` (Immich) | `family` via native OIDC, with auto-registration off for the first linking tests. No forward-auth on the API. |
 | Nextcloud | `family` via native OIDC after testing existing account and data mapping. |
-| `besucherinnen.<jam-domain>` (Plausible) | `clients` and designated operators. Plausible must still enforce per-site grants. Keep the public analytics script and event ingestion paths working. |
+| `besucherinnen.<jam-domain>` (Plausible) | Native Plausible accounts and per-site grants only. Public registration is disabled. Clients do not need an Authelia account for Plausible. |
 | Administrative dashboards | `admins` with MFA. Confirm the intended access for each existing host before switching. |
 
-Review the existing forward-auth hosts: `anzeigen`, `festplatten`, `grafana`, `loki`, `papier`, `prometheus`, `status`, `website`, `zugriffs` and `besucherinnen` on Jam's primary domain, plus `ausm-keller.thym.it`, `delivery.thym.it` and `ntfy.thym.it`. Preserve the existing native-client and public-path exceptions for ntfy, Plausible and the Windshift API. Test Immich mobile sign-in and existing account linking before disabling any login method. Keep Immich media disposable until its independent backup and restore test are complete.
+Review the existing forward-auth hosts: `anzeigen`, `festplatten`, `grafana`, `loki`, `papier`, `prometheus`, `status`, `website` and `zugriffs` on Jam's primary domain, plus `ausm-keller.thym.it`, `delivery.thym.it` and `ntfy.thym.it`. Preserve the existing exceptions for ntfy and the Windshift API. Keep Plausible’s public tracker scripts and event ingestion reachable without sign-in. Test Immich mobile sign-in and existing account linking before disabling any login method. Keep Immich media disposable until its independent backup and restore test are complete.
