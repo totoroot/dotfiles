@@ -59,7 +59,6 @@
       screenshot.enable = true;
       torrent.enable = true;
       unity.enable = false;
-      vscodium.enable = false;
       browsers = {
         chromium.enable = true;
         lynx.enable = false;
