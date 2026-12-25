@@ -26,5 +26,6 @@ repo = "local"
 hooks = [
   # Keep host evaluation separate. See bin/check-fleet.
   { id = "nix-parse", name = "Parse Nix files", entry = '''bash -c 'status=0; for file; do nix-instantiate --parse "./$file" >/dev/null || status=1; done; exit "$status"' --''', language = "system", types = ["nix"] },
+  { id = "jam-nginx-gixy", name = "Validate Jam Nginx config with Gixy", entry = "bin/check-jam-nginx", language = "system", pass_filenames = false, files = '^(hosts/nixos/jam/.*\.nix|modules/services/.*\.nix)$' },
   { id = "shellcheck", name = "ShellCheck (errors only)", entry = "shellcheck --severity=error --", language = "system", types_or = ["bash", "sh", "dash", "ksh"] },
 ]

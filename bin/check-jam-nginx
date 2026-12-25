@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
+cd "$root"
+
+args=(build --no-link --no-write-lock-file --print-build-logs)
+# Jam's current Nix daemon may still have the retired purple builder until this
+# configuration activates. Build this check locally there; Macs use their normal
+# Linux builder configuration.
+if [[ $(uname -s) == Linux ]]; then
+  args+=(--option builders "")
+fi
+args+=('.#nixosConfigurations.jam.config.environment.etc."nginx/nginx.conf".source')
+exec nix "${args[@]}"
