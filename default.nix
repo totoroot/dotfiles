@@ -12,7 +12,10 @@ with inputs;
     # All my personal modules
     ++ (mapModulesRec' (toString ./modules) import);
 
-  home-manager.sharedModules = [ ./home/modules/direnv.nix ];
+  home-manager.sharedModules = [
+    ./home/modules/direnv.nix
+    { nixpkgs.overlays = [ (import ./overlays/gitlint.nix) ]; }
+  ];
 
   # NixOS machines without a Home Manager Zsh configuration use the system hook.
   programs.zsh.interactiveShellInit = let
