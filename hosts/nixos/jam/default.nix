@@ -5,7 +5,8 @@ let
   gatusEndpoints = lib.filter (t: t.gatus or false) monitoringTargets;
   blackboxTargets = map (t: t.url) (lib.filter (t: t.blackbox or false) monitoringTargets);
   certificateAlertTargets = map (t: t.url) (lib.filter (t: t.certificate or false) monitoringTargets);
-  autheliaHost = "login.thym.it";
+  # Services under the Jam domain need its matching Authelia cookie portal.
+  autheliaHost = "zugangs.${domain}";
   thymITAutheliaHost = "login.thym.it";
 in
 {
@@ -59,7 +60,7 @@ in
     services = {
       authelia = {
         enable = true;
-        hostName = autheliaHost;
+        hostName = thymITAutheliaHost;
         cookieDomain = "thym.it";
         legacyHostNames = [ "auth.${domain}" ];
         additionalPortals = [
