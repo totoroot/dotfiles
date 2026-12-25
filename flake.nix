@@ -140,7 +140,7 @@
         overlays = extraOverlays;
       };
       # Use different channels for installed packages for increased flexibility
-      pkgs = mkPkgs nixos [ ] system;
+      pkgs = mkPkgs nixos [ (import ./overlays/gitlint.nix) ] system;
       unstable = mkPkgs nixos-unstable [ ] system;
       nixpkgs = mkPkgs nixpkgs [ ] system;
 
@@ -260,7 +260,7 @@
         builtins.mapAttrs (_: host:
           let
             hostSystem = host.system or system;
-            hostPkgs = if hostSystem == system then pkgs else mkPkgs nixos [ ] hostSystem;
+            hostPkgs = if hostSystem == system then pkgs else mkPkgs nixos [ (import ./overlays/gitlint.nix) ] hostSystem;
           in
           lib.my.mkNixosHost host.path {
             system = hostSystem;
