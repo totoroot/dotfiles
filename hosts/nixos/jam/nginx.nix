@@ -2,16 +2,12 @@
 { config, lib, ... }:
 let
   autheliaBackend = "http://127.0.0.1:9091";
-  proxyHeaderDefaults = ''
-    proxy_set_header Host $host;
-    proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Host $host;
-    proxy_set_header X-Forwarded-Server $hostname;
-    proxy_set_header X-Forwarded-Proto $scheme;
-  '';
-  autheliaAuthSnippet = host: ''
+  autheliaGate = host: ''
     auth_request /authelia;
+    error_page 401 =302 https://${host}/?rd=$scheme://$http_host$request_uri;
+  '';
+  # Proxied locations already get standard headers from recommendedProxySettings.
+  autheliaAuthSnippet = host: autheliaGate host + ''
     auth_request_set $user $upstream_http_remote_user;
     auth_request_set $groups $upstream_http_remote_groups;
     auth_request_set $name $upstream_http_remote_name;
@@ -20,8 +16,6 @@ let
     proxy_set_header Remote-Groups $groups;
     proxy_set_header Remote-Name $name;
     proxy_set_header Remote-Email $email;
-    ${proxyHeaderDefaults}
-    error_page 401 =302 https://${host}/?rd=$scheme://$http_host$request_uri;
   '';
   autheliaLocationSnippet = ''
     internal;
@@ -109,7 +103,7 @@ in
       forceSSL = true;
       root = "/var/www/ausm-keller.at";
       locations = {
-        "/".extraConfig = autheliaAuthSnippet thymITAutheliaHost;
+        "/".extraConfig = autheliaGate thymITAutheliaHost;
         "/authelia".extraConfig = autheliaLocationSnippet;
       };
     };
@@ -158,7 +152,7 @@ in
 
     "zugriffs.${domain}".locations = {
       # Keep GoAccess's cache directives before the host's auth snippet.
-      "/".extraConfig = lib.mkAfter (autheliaAuthSnippet autheliaHost);
+      "/".extraConfig = lib.mkAfter (autheliaGate autheliaHost);
       "/ws".extraConfig = autheliaAuthSnippet autheliaHost;
       "/authelia".extraConfig = autheliaLocationSnippet;
     };
