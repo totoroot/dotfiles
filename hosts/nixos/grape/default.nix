@@ -19,13 +19,14 @@
       # Set to your cache public key, e.g. "cache-name:BASE64"
       publicKey = "purple-cache:YdLJ8t36I3Kk7kdd6NsW84UK5bf2bDYctMuFk6d3vCw=";
     };
-    nix.remoteBuilder = {
-      enable = true;
-      host = "purple";
-      user = "builder";
-      systems = [ "x86_64-linux" ];
-      enableCheck = true;
-    };
+    # Temporarily disabled while purple is unavailable.
+    # remoteBuilder = {
+    #   enable = true;
+    #   host = "purple";
+    #   user = "builder";
+    #   systems = [ "x86_64-linux" ];
+    #   enableCheck = true;
+    # };
     desktop = {
       environments = {
         bspwm.enable = false;

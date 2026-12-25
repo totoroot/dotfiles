@@ -16,4 +16,10 @@ in
       platforms = (old.meta.platforms or [ ]) ++ [ "aarch64-darwin" ];
     };
   });
+
+  # The source tree is the gitlint-core distribution, not gitlint.
+  gitlint = prev.gitlint.overrideAttrs (old: {
+    pname = "gitlint-core";
+    name = "gitlint-core-${old.version}";
+  });
 }

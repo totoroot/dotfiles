@@ -39,13 +39,14 @@ in
         publicKey = "purple-cache:YdLJ8t36I3Kk7kdd6NsW84UK5bf2bDYctMuFk6d3vCw=";
         environmentFile = "/etc/atticd.env";
       };
-      remoteBuilder = {
-        enable = true;
-        host = "purple";
-        user = "builder";
-        systems = [ "x86_64-linux" ];
-        enableCheck = true;
-      };
+      # Temporarily disabled while purple is unavailable.
+      # remoteBuilder = {
+      #   enable = true;
+      #   host = "purple";
+      #   user = "builder";
+      #   systems = [ "x86_64-linux" ];
+      #   enableCheck = true;
+      # };
       remoteBuilderServer = {
         enable = true;
         authorizedKeys = [
