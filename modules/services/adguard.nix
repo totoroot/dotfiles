@@ -35,11 +35,10 @@ in
       enable = true;
       # Force complete overwrite to fix invalid YAML
       mutableSettings = false;
-      host = "0.0.0.0";
-      port = adguardHTTPPort;
 
-      # Configure upstream DNS servers and other settings
+      # Configure the web listener, upstream DNS servers, and other settings.
       settings = {
+        http.address = "0.0.0.0:${toString adguardHTTPPort}";
         # Use the current schema version from the package
         # schema_version is automatically set by the package
 
