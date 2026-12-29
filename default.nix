@@ -165,6 +165,6 @@ with inputs;
     sops
     # Needed for alternative diff activationScript
     nvd
-    inputs.nixos-needsreboot.packages.${system}.default
+    inputs.nixos-needsreboot.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 }
