@@ -64,7 +64,6 @@ in {
           support32Bit = true;
         };
         pulse.enable = true;
-        jack.enable = true;
         # The following is reuqired for AirPlay discovery on the network
         # See here for more information
         # https://wiki.nixos.org/wiki/PipeWire#AirPlay/RAOP_configuration
@@ -90,6 +89,8 @@ in {
       user.packages = with pkgs; [
         # Audio effects for PipeWire applications
         easyeffects
+        # Run JACK clients with pw-jack instead of setting LD_LIBRARY_PATH globally.
+        config.services.pipewire.package.jack
       ];
     })
 
