@@ -13,6 +13,9 @@ in {
       autoStart = true;
       ephemeral = true;
       config = {
+        # Preserve the previous default for this ephemeral container.
+        system.stateVersion = "27.05";
+
         systemd.services.snowflake = {
           wantedBy = [ "multi-user.target" ];
           serviceConfig = {
