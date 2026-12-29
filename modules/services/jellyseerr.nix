@@ -20,10 +20,13 @@ in
   };
 
   config = mkIf cfg.enable {
-    services.jellyseerr.enable = true;
+    services.seerr = {
+      enable = true;
+      inherit (cfg) port;
+    };
 
-    # Configure Jellyseerr to use local PostgreSQL via unix socket.
-    systemd.services.jellyseerr.environment = {
+    # Configure Seerr to use local PostgreSQL via unix socket.
+    systemd.services.seerr.environment = {
       DB_TYPE = "postgres";
       DB_SOCKET_PATH = cfg.database.socketPath;
       DB_USER = cfg.database.user;
