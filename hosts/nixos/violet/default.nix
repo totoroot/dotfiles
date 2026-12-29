@@ -147,20 +147,15 @@
   networking = {
     networkmanager.enable = true;
     interfaces.enp9s0.wakeOnLan.enable = true;
-    # Configure static IP for Ethernet and DHCP for WiFi
     networkmanager.ensureProfiles.profiles = {
+      # Keep the existing profile name so DHCP updates it in place.
       "Wired Static" = {
         connection = {
           id = "Wired Static";
           type = "802-3-ethernet";
           interface-name = "enp9s0";
         };
-        ipv4 = {
-          method = "manual";
-          addresses = "10.0.0.3";
-          gateway = "10.0.0.1";
-          dns = "10.0.0.1";
-        };
+        ipv4.method = "auto";
       };
       "WiFi DHCP" = {
         connection = {
