@@ -190,8 +190,13 @@
   boot = {
     swraid = {
       enable = true;
-      mdadmConf = ''
+      mdadmConf = let
+        logEvent = pkgs.writeShellScript "mdadm-log-event" ''
+          exec ${pkgs.util-linux}/bin/logger -t mdadm-event -- "$@"
+        '';
+      in ''
         ARRAY /dev/md/0 metadata=1.2 UUID=2fe76889:ac8b610a:0fef524e:553f1eaf
+        PROGRAM ${logEvent}
       '';
     };
     kernelModules = [
