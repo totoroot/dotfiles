@@ -29,6 +29,7 @@ in
         extraOptions = [
           "--dns=9.9.9.9"
           "--dns=149.112.112.112"
+          "--device=/dev/ttyUSB0:/dev/ttyUSB0"
           # "--device=/dev/ttyUSB1"
         ];
         environment = {
