@@ -44,7 +44,7 @@
     services = {
       docker.enable = true;
       podman.enable = true;
-      adventurelog.enable = true;
+      adventurelog.enable = false;
       snowflake.enable = true;
       pods = {
         languagetool.enable = false;
@@ -68,14 +68,14 @@
         port = 8123;
       };
       jellyfin.enable = false;
-      jellyseerr.enable = true;
+      jellyseerr.enable = false;
       nginx.enable = false;
       vaultwarden.enable = false;
       vpn.enable = false;
       postgresql = {
         enable = true;
         openFirewall = true;
-        pgweb.enable = true;
+        pgweb.enable = false;
       };
       paperless.enable = true;
       recipes.enable = true;
