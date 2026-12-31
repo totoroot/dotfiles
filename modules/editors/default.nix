@@ -25,7 +25,7 @@ in
     home.sessionVariables = editorVariables;
     home.packages = packages;
   } else {
-    env = editorVariables;
+    environment.variables = editorVariables;
     environment.systemPackages = packages;
   };
 }
