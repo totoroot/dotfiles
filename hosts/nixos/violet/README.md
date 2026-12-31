@@ -24,7 +24,7 @@ My most beautiful and beefy server. Still the same motherboard as when we starte
 ## Photos and Media Storage
 Photos live on `/dev/sde1` encrypted with LUKS as `photos-crypt`, formatted as btrfs and mounted at `/mnt/photos`. This is the only location where photos are stored; it is encrypted at rest and intended to be accessed directly by Immich. Daily btrfs snapshots from `/mnt/photos` are meant to be sent to `/mnt/photos-backup`, which is an LVM LV on the RAID10 array (`quad/photos-backup`) formatted as btrfs.
 
-Jellyfin media is stored on the RAID10 array in the `quad/media` LV, formatted as btrfs and mounted at `/mnt/media`. This is not backed up, but benefits from RAID10 redundancy for availability. Both `/mnt/photos-backup` and `/mnt/media` are defined declaratively in `hosts/nixos/violet/mounts.nix` and created manually via `lvcreate` + `mkfs.btrfs`.
+The Btrfs LV `quad/media` on the RAID10 array was originally intended for Jellyfin. It now holds Purple’s migration copies (`purple-home` and `purple-root`), so violet no longer mounts it automatically at `/mnt/media`. Inspect it with a read-only mount at a separate path. RAID redundancy is not an independent backup; verify another copy before repurposing the volume.
 
 Additional backup LVs on the RAID10 array are created manually and mounted declaratively: `quad/violet-backup` → `/mnt/backup-violet`, `quad/jam-backup` → `/mnt/backup-jam`, and `quad/grape-backup` → `/mnt/backup-grape`. All are btrfs and intended for system backups from those hosts.
 

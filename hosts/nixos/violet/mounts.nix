@@ -39,11 +39,6 @@
       fsType = "btrfs";
       options = [ "noatime" "compress=zstd" ];
     };
-    "/mnt/media" = {
-      device = "/dev/disk/by-label/media";
-      fsType = "btrfs";
-      options = [ "noatime" "compress=zstd" ];
-    };
     "/mnt/backup-violet" = {
       device = "/dev/disk/by-label/violet-backup";
       fsType = "btrfs";
