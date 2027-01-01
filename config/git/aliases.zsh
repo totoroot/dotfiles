@@ -57,7 +57,30 @@ alias gL='gl --stat'
 alias gr='git reflog'
 # Reflog in the style of ´git log´
 alias glg='git log -g'
-alias gp='git push'
+gp() {
+    if (( $# )); then
+        command git push "$@"
+        return $?
+    fi
+
+    local upstream remote counts local_only remote_only
+    upstream=$(command git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null) || {
+        command git push
+        return $?
+    }
+    remote=${upstream%%/*}
+
+    command git fetch --quiet "$remote" || return $?
+    counts=$(command git rev-list --left-right --count "HEAD...$upstream") || return $?
+    read -r local_only remote_only <<< "$counts"
+
+    if (( remote_only > 0 )); then
+        print "Upstream has new commits; rebasing local commits with autostash."
+        command git pull --rebase --autostash || return $?
+    fi
+
+    command git push
+}
 # Deprecated compatibility alias; remove after muscle memory catches up.
 alias gpb='git push'
 alias gpf!='git push --force-with-lease'
