@@ -4,7 +4,8 @@ with lib;
 with lib.my;
 let
   cfg = config.modules.services.home-assistant;
-  version = "2026.5.2";
+  version = "2026.12.4";
+  imageDigest = "sha256:5501371073e240d0577c82c5558e1020849de6b9d33547cdffd06983b68d5bdc";
 in
 {
   options.modules.services.home-assistant = {
@@ -19,7 +20,7 @@ in
   config = mkIf cfg.enable {
     virtualisation.oci-containers.containers = {
       home-assistant = {
-        image = "ghcr.io/home-assistant/home-assistant:${version}";
+        image = "ghcr.io/home-assistant/home-assistant:${version}@${imageDigest}";
         volumes = [
           # "${home-assistant-config}:/config/configuration.yaml"
           "/var/lib/home-assistant:/config"
